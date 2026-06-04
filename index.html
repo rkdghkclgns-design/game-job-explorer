@@ -1,0 +1,2267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>게임 스튜디오 직군 탐색</title>
+<style>
+/* ============================================================
+   게임 직군 탐색 — Design tokens & base
+   친근한 게임 스튜디오 톤 / warm, playful, professional
+   ============================================================ */
+
+/* ---- Fonts ---- */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
+
+@font-face {
+  font-family: "GmarketSans";
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GmarketSans";
+  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff") format("woff");
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  /* palette — warm cream studio */
+  --bg: #fbf3e7;
+  --bg-2: #f6ead8;
+  --surface: #ffffff;
+  --surface-2: #fff9f0;
+  --ink: #2a2233;
+  --ink-soft: #756d80;
+  --ink-faint: #a79fad;
+  --line: #ece0cf;
+  --line-soft: #f3ebde;
+
+  /* brand */
+  --primary: #ff6a45;       /* coral */
+  --primary-press: #e9512f;
+  --primary-soft: #ffe6dd;
+  --teal: #19b9a6;
+  --teal-soft: #d6f4ef;
+  --sun: #ffc02e;
+  --sun-soft: #fff0c9;
+  --violet: #7a5bff;
+  --violet-soft: #e8e1ff;
+  --pink: #ff77b1;
+  --sky: #36a9f4;
+  --green: #3ec98a;
+
+  /* role hues (used as --role-color per card) */
+  --shadow-sm: 0 2px 0 rgba(42,34,51,.06), 0 6px 16px rgba(42,34,51,.06);
+  --shadow-md: 0 3px 0 rgba(42,34,51,.08), 0 14px 30px rgba(42,34,51,.10);
+  --shadow-pop: 0 4px 0 rgba(42,34,51,.10), 0 22px 44px rgba(42,34,51,.16);
+
+  --radius-s: 12px;
+  --radius: 18px;
+  --radius-l: 26px;
+  --radius-pill: 999px;
+
+  --font-display: "GmarketSans", "Pretendard", system-ui, sans-serif;
+  --font-body: "Pretendard", system-ui, sans-serif;
+
+  --maxw: 980px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background:
+    radial-gradient(1200px 700px at 80% -10%, var(--bg-2), transparent 60%),
+    radial-gradient(900px 600px at -5% 110%, #f3e3cf, transparent 55%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body { min-height: 100vh; }
+
+h1, h2, h3, .display { font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; }
+
+button { font-family: var(--font-body); cursor: pointer; border: none; background: none; }
+
+::selection { background: var(--primary-soft); }
+
+/* ============================================================
+   App scaffold
+   ============================================================ */
+#root { min-height: 100vh; }
+
+.app-wrap {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 20px 64px;
+}
+
+.stage {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+
+/* top bar */
+.topbar {
+  width: 100%;
+  max-width: var(--maxw);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+}
+.brand .logo {
+  width: 38px; height: 38px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: #fff;
+  display: grid; place-items: center;
+  box-shadow: var(--shadow-sm);
+}
+.brand .logo svg { width: 22px; height: 22px; }
+
+/* MapleStory logo lockups */
+.brand-logo { height: 30px; width: auto; display: block; }
+.brand-tag { font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--ink-soft); padding-left: 11px; border-left: 1.5px solid var(--line); }
+.cover-logo {
+  display: block; margin: 0 auto 20px; height: clamp(76px, 12vw, 120px); width: auto;
+  filter: drop-shadow(0 8px 18px rgba(42,34,51,.18));
+  animation: floaty 4s ease-in-out infinite;
+}
+.result-logo { display: block; margin: 2px auto 8px; height: 52px; width: auto; }
+@media (max-width: 560px){ .brand-tag { display: none; } }
+
+/* progress */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.progress .pip {
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: all .3s ease;
+}
+.progress .pip.done { background: var(--teal); }
+.progress .pip.active {
+  background: var(--primary);
+  transform: scale(1.35);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+.progress .label {
+  font-size: 13px; color: var(--ink-soft); font-weight: 600;
+  margin-left: 6px;
+}
+
+/* ============================================================
+   Buttons & chips
+   ============================================================ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  font-weight: 700; font-size: 16px;
+  padding: 15px 26px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--primary-press), 0 10px 22px rgba(255,106,69,.32);
+  transition: transform .12s ease, box-shadow .12s ease, background .15s;
+  position: relative; top: 0;
+}
+.btn:hover { background: #ff7a58; }
+.btn:active { top: 4px; box-shadow: 0 0 0 var(--primary-press), 0 4px 10px rgba(255,106,69,.28); }
+.btn:disabled { background: var(--line); color: var(--ink-faint); box-shadow: none; cursor: not-allowed; }
+.btn.ghost {
+  background: var(--surface); color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--line), 0 2px 0 var(--line);
+}
+.btn.ghost:hover { background: var(--surface-2); }
+.btn.ghost:active { top: 2px; box-shadow: inset 0 0 0 2px var(--line); }
+.btn.dark { background: var(--ink); box-shadow: 0 4px 0 #14101a, 0 10px 22px rgba(42,34,51,.25); }
+.btn.dark:hover { background: #3a3046; }
+.btn.dark:active { top: 4px; box-shadow: 0 0 0 #14101a; }
+.btn.lg { font-size: 18px; padding: 18px 34px; }
+.btn .arrow { transition: transform .15s; }
+.btn:hover .arrow { transform: translateX(3px); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13px; font-weight: 700;
+  background: var(--surface);
+  color: var(--ink-soft);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.chip.tone { background: var(--primary-soft); color: var(--primary-press); box-shadow: none; }
+
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 13px; letter-spacing: .04em;
+  color: var(--primary-press);
+  background: var(--primary-soft);
+  padding: 7px 14px; border-radius: var(--radius-pill);
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   Cards / panels
+   ============================================================ */
+.panel {
+  background: var(--surface);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-md);
+  border: 1.5px solid var(--line-soft);
+}
+.panel.pad { padding: 34px 38px; }
+
+.card-tape::before {
+  content: "";
+  position: absolute; top: -11px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+  width: 92px; height: 22px;
+  background: rgba(255,192,46,.55);
+  border-radius: 3px;
+  box-shadow: 0 1px 3px rgba(42,34,51,.12);
+}
+
+/* ============================================================
+   Intro / cover
+   ============================================================ */
+.cover {
+  position: relative;
+  text-align: center;
+  padding: 18px 24px 10px;
+}
+.cover h1 {
+  font-size: clamp(34px, 6vw, 58px);
+  line-height: 1.04;
+  margin: 18px 0 14px;
+}
+.cover h1 .hl { color: var(--primary); position: relative; white-space: nowrap; }
+.cover h1 .hl::after {
+  content: ""; position: absolute; left: -2%; right: -2%; bottom: 6%;
+  height: 28%; background: var(--sun); border-radius: 6px; z-index: -1; opacity: .55;
+  transform: rotate(-1deg);
+}
+.cover .sub {
+  font-size: clamp(15px, 2.4vw, 19px);
+  color: var(--ink-soft);
+  max-width: 560px; margin: 0 auto 26px;
+  line-height: 1.6;
+}
+.cover-art {
+  display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;
+  margin: 8px auto 30px;
+}
+.cover-badge {
+  width: 78px; height: 78px; border-radius: 22px;
+  display: grid; place-items: center;
+  box-shadow: var(--shadow-sm);
+  transform: rotate(var(--r, 0deg));
+  animation: floaty 4s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+.cover-badge svg { width: 42px; height: 42px; }
+@keyframes floaty { 0%,100%{ transform: translateY(0) rotate(var(--r,0deg)); } 50%{ transform: translateY(-9px) rotate(var(--r,0deg)); } }
+@media (prefers-reduced-motion: reduce){ .cover-badge, .cover-logo { animation: none; } }
+
+.meta-row {
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+/* name entry */
+.name-form {
+  display: flex; flex-direction: column; gap: 16px; align-items: center;
+  margin-top: 8px;
+}
+.field {
+  display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 360px;
+}
+.field label { font-weight: 700; font-size: 14px; color: var(--ink-soft); text-align: center; }
+.field input {
+  font-family: var(--font-body); font-size: 18px; font-weight: 600; text-align: center;
+  padding: 15px 18px; border-radius: var(--radius);
+  border: 2px solid var(--line); background: var(--surface-2); color: var(--ink);
+  outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.field input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); background: #fff; }
+
+/* ============================================================
+   Lobby map
+   ============================================================ */
+.lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 26px;
+}
+.station {
+  position: relative;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px 16px 16px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  border: 1.5px solid var(--line-soft);
+}
+.station .num {
+  position: absolute; top: 10px; left: 12px;
+  font-family: var(--font-display); font-size: 12px; color: var(--ink-faint); font-weight: 700;
+}
+.station .ico {
+  width: 54px; height: 54px; border-radius: 16px; margin: 4px auto 10px;
+  display: grid; place-items: center; box-shadow: var(--shadow-sm);
+}
+.station .ico svg { width: 30px; height: 30px; }
+.station .nm { font-family: var(--font-display); font-weight: 700; font-size: 14px; }
+.station .dept { font-size: 12px; color: var(--ink-soft); margin-top: 3px; }
+@media (max-width: 720px){ .lobby-grid{ grid-template-columns: repeat(2,1fr); } }
+
+/* ============================================================
+   Mission frame
+   ============================================================ */
+.mission {
+  width: 100%;
+}
+.mission-head {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 18px;
+}
+.mission-head .ico {
+  width: 60px; height: 60px; border-radius: 18px; flex: 0 0 auto;
+  display: grid; place-items: center; box-shadow: var(--shadow-sm);
+}
+.mission-head .ico svg { width: 34px; height: 34px; }
+.mission-head .dept { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.mission-head h2 { font-size: clamp(22px, 3.6vw, 30px); margin: 2px 0 0; line-height: 1.12; }
+.mission-prompt {
+  font-size: 16px; color: var(--ink-soft); line-height: 1.6; margin: 0 0 20px;
+  max-width: 640px;
+}
+.mission-prompt b { color: var(--ink); }
+
+/* option cards (choices) */
+.opts { display: grid; gap: 12px; }
+.opts.cols-2 { grid-template-columns: 1fr 1fr; }
+.opts.cols-3 { grid-template-columns: repeat(3,1fr); }
+@media (max-width: 640px){ .opts.cols-2, .opts.cols-3 { grid-template-columns: 1fr; } }
+
+.opt {
+  text-align: left;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex; gap: 13px; align-items: flex-start;
+  transition: transform .12s, border-color .12s, box-shadow .12s, background .12s;
+  box-shadow: var(--shadow-sm);
+}
+.opt:hover { transform: translateY(-2px); border-color: var(--ink-faint); }
+.opt.sel {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 3px 0 var(--primary), 0 10px 22px rgba(255,106,69,.18);
+}
+.opt .bullet {
+  width: 30px; height: 30px; flex: 0 0 auto; border-radius: 10px;
+  display: grid; place-items: center; font-weight: 800; font-size: 14px;
+  background: var(--bg-2); color: var(--ink-soft);
+}
+.opt.sel .bullet { background: var(--primary); color: #fff; }
+.opt .ot { font-weight: 700; font-size: 15.5px; line-height: 1.3; }
+.opt .od { font-size: 13.5px; color: var(--ink-soft); margin-top: 4px; line-height: 1.45; }
+
+/* slider control */
+.slider-row { margin: 14px 0; }
+.slider-row .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+.slider-row .top .lab { font-weight: 700; font-size: 14.5px; }
+.slider-row .top .val { font-family: var(--font-display); font-weight: 700; color: var(--primary-press); font-size: 15px; }
+input[type=range].rng {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 12px; border-radius: 999px;
+  background: var(--line); outline: none;
+}
+input[type=range].rng::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary); border: 4px solid #fff;
+  box-shadow: 0 2px 8px rgba(255,106,69,.45); cursor: grab;
+}
+input[type=range].rng::-moz-range-thumb {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--primary); border: 4px solid #fff;
+  box-shadow: 0 2px 8px rgba(255,106,69,.45); cursor: grab;
+}
+
+/* color/mood swatch cards */
+.swatches { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+@media (max-width: 640px){ .swatches{ grid-template-columns: 1fr 1fr; } }
+.swatch {
+  border-radius: var(--radius); overflow: hidden; cursor: pointer;
+  border: 3px solid transparent; box-shadow: var(--shadow-sm);
+  transition: transform .12s, border-color .12s;
+  background: var(--surface);
+}
+.swatch:hover { transform: translateY(-3px); }
+.swatch.sel { border-color: var(--ink); }
+.swatch .strip { height: 64px; display: flex; }
+.swatch .strip span { flex: 1; }
+.swatch .cap { padding: 10px 12px; font-weight: 700; font-size: 13.5px; }
+.swatch .cap small { display: block; font-weight: 600; color: var(--ink-soft); font-size: 12px; margin-top: 2px; }
+
+/* order/sequence blocks */
+.seq-pool, .seq-slots { display: flex; flex-direction: column; gap: 10px; }
+.seq-block {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px; border-radius: 14px;
+  background: var(--surface); border: 2px solid var(--line);
+  font-weight: 700; font-size: 15px; box-shadow: var(--shadow-sm);
+  transition: transform .12s, border-color .12s;
+  text-align: left; width: 100%;
+}
+.seq-block:hover { border-color: var(--ink-faint); transform: translateY(-1px); }
+.seq-block .badge {
+  width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+  background: var(--ink); color: #fff; font-family: var(--font-display); font-size: 13px; flex: 0 0 auto;
+}
+.seq-block.placed { opacity: .4; pointer-events: none; }
+.seq-block .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 600; }
+
+/* bug-hunt grid */
+.bug-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+@media (max-width: 560px){ .bug-grid{ grid-template-columns: repeat(4,1fr); } }
+.bug-cell {
+  aspect-ratio: 1; border-radius: 14px; display: grid; place-items: center;
+  background: var(--surface); border: 2px solid var(--line); box-shadow: var(--shadow-sm);
+  font-size: 26px; transition: transform .1s, background .12s, border-color .12s;
+}
+.bug-cell:hover { transform: scale(1.04); }
+.bug-cell.found { background: var(--teal-soft); border-color: var(--teal); }
+.bug-cell.miss { background: #ffe0e0; border-color: #ff8a8a; }
+
+/* rhythm timing mini-game */
+.rhythm-track {
+  position: relative; height: 76px; border-radius: 16px;
+  background: var(--role-soft, var(--violet-soft));
+  border: 2px solid var(--role-color, var(--violet));
+  overflow: hidden; cursor: pointer; user-select: none; touch-action: none;
+}
+.rhythm-zone {
+  position: absolute; top: 0; bottom: 0; left: 42%; width: 16%;
+  background: rgba(255,192,46,.5);
+  border-left: 2px dashed var(--sun); border-right: 2px dashed var(--sun);
+}
+.rhythm-marker {
+  position: absolute; top: 9px; bottom: 9px; left: 6%; width: 9px; margin-left: -4.5px;
+  border-radius: 6px; background: var(--role-color, var(--violet));
+  box-shadow: 0 2px 10px rgba(42,34,51,.3);
+  animation: rhythmSweep 1.7s linear infinite alternate;
+}
+.rhythm-marker.stopped { animation-play-state: paused; }
+@keyframes rhythmSweep { from { left: 6%; } to { left: 94%; } }
+@media (prefers-reduced-motion: reduce) { .rhythm-marker { animation-duration: 2.6s; } }
+.rhythm-judge {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-family: var(--font-display); font-weight: 700; font-size: 22px; pointer-events: none;
+  animation: judgePop .55s ease forwards; text-shadow: 0 1px 2px rgba(255,255,255,.6);
+}
+.rhythm-judge.perfect { color: #0c8a5f; }
+.rhythm-judge.good { color: var(--role-color, var(--violet)); }
+.rhythm-judge.miss { color: #c0506a; }
+@keyframes judgePop {
+  0% { opacity: 0; transform: translate(-50%, -28%) scale(.7); }
+  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -78%) scale(1); }
+}
+.rhythm-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.rhythm-pips { display: flex; align-items: center; gap: 7px; }
+.rhythm-pip { width: 14px; height: 14px; border-radius: 50%; background: var(--line); transition: all .2s; }
+.rhythm-pip.on { background: var(--role-color, var(--teal)); transform: scale(1.15); box-shadow: 0 0 0 4px var(--role-soft, var(--teal-soft)); }
+
+/* footer nav of a screen */
+.screen-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 26px; gap: 14px;
+}
+.screen-foot .left { color: var(--ink-soft); font-size: 14px; font-weight: 600; }
+
+/* toast / feedback line after a choice */
+.feedback {
+  margin-top: 16px; padding: 14px 18px; border-radius: 16px;
+  background: var(--teal-soft); color: #0c6b5f; font-weight: 600; font-size: 14.5px;
+  line-height: 1.5; display: flex; gap: 10px; align-items: flex-start;
+  animation: pop .25s ease;
+}
+.feedback .fi { flex: 0 0 auto; }
+@keyframes pop { from{ opacity: 0; transform: translateY(6px);} to{opacity:1; transform: none;} }
+
+/* ============================================================
+   Result screen
+   ============================================================ */
+.result-hero { text-align: center; position: relative; }
+.result-hero .kick { justify-content: center; }
+.result-badge {
+  width: 130px; height: 130px; border-radius: 34px; margin: 18px auto 16px;
+  display: grid; place-items: center; box-shadow: var(--shadow-pop);
+  animation: reveal .6s cubic-bezier(.2,1.2,.3,1);
+}
+.result-badge svg { width: 74px; height: 74px; }
+@keyframes reveal { 0%{ transform: scale(.4) rotate(-12deg); opacity: 0;} 100%{ transform: none; opacity: 1;} }
+.result-hero h1 { font-size: clamp(30px, 5.5vw, 50px); margin: 6px 0 10px; }
+.result-hero .role-en { color: var(--ink-faint); font-weight: 700; letter-spacing: .04em; font-size: 14px; }
+.result-hero .desc { max-width: 580px; margin: 14px auto 0; color: var(--ink-soft); line-height: 1.65; font-size: 16px; }
+
+.fit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 26px; }
+@media (max-width: 640px){ .fit-row{ grid-template-columns: 1fr; } }
+.fit-card {
+  display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+  border: 1.5px solid var(--line-soft);
+}
+.fit-card .ico { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; flex: 0 0 auto; }
+.fit-card .ico svg { width: 26px; height: 26px; }
+.fit-card .rank { font-size: 12px; font-weight: 700; color: var(--ink-faint); }
+.fit-card .nm { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+.fit-card .pct { margin-left: auto; font-family: var(--font-display); font-weight: 700; color: var(--teal); font-size: 18px; }
+
+/* trait bars */
+.traits { display: grid; gap: 10px; margin-top: 8px; }
+.trait { display: flex; align-items: center; gap: 12px; }
+.trait .tl { width: 64px; font-weight: 700; font-size: 13.5px; flex: 0 0 auto; }
+.trait .bar { flex: 1; height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.trait .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--sun)); }
+.trait .tv { width: 38px; text-align: right; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--ink-soft); }
+
+.section-title { font-family: var(--font-display); font-weight: 700; font-size: 20px; margin: 30px 0 14px; display: flex; align-items: center; gap: 10px; }
+.section-title .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+
+/* ============================================================
+   청사진 카드 (Blueprint Card) — screen + print
+   Used in-app (filled / editable)
+   ============================================================ */
+
+.bp-wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+
+.bp-card {
+  width: 720px; max-width: 100%;
+  background: var(--surface);
+  border-radius: 22px;
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+  position: relative;
+  border: 1.5px solid var(--line);
+}
+
+/* blueprint paper texture top accent */
+.bp-card .bp-grid-bg {
+  position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image:
+    linear-gradient(rgba(122,91,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(122,91,255,.05) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bp-head {
+  position: relative;
+  padding: 22px 30px 20px;
+  color: #fff;
+  background: var(--role-color, var(--ink));
+  display: flex; align-items: center; gap: 18px;
+}
+.bp-head::after {
+  content: ""; position: absolute; inset: 0; opacity: .14; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.bp-head .ico {
+  width: 70px; height: 70px; border-radius: 18px; flex: 0 0 auto; position: relative; z-index: 1;
+  background: #fff; color: var(--role-color); display: grid; place-items: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,.14);
+}
+.bp-head .ico svg { width: 40px; height: 40px; }
+.bp-head .htext { position: relative; z-index: 1; }
+.bp-head .eyebrow { font-family: var(--font-display); font-size: 12px; letter-spacing: .14em; opacity: .85; text-transform: uppercase; }
+.bp-head h2 { font-size: 30px; margin: 4px 0 2px; line-height: 1; }
+.bp-head .en { font-size: 13px; opacity: .82; font-weight: 600; letter-spacing: .03em; }
+.bp-head .stamp {
+  position: absolute; right: 26px; top: 50%; transform: translateY(-50%) rotate(-9deg);
+  z-index: 1; border: 2.5px solid rgba(255,255,255,.7); color: rgba(255,255,255,.92);
+  border-radius: 12px; padding: 6px 12px; font-family: var(--font-display);
+  font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+}
+
+.bp-body { position: relative; z-index: 1; padding: 24px 30px 28px; }
+
+.bp-meta {
+  display: flex; gap: 22px; flex-wrap: wrap;
+  padding-bottom: 16px; margin-bottom: 18px; border-bottom: 2px dashed var(--line);
+}
+.bp-meta .m { display: flex; flex-direction: column; gap: 3px; }
+.bp-meta .m .k { font-size: 11px; font-weight: 700; color: var(--ink-faint); letter-spacing: .05em; }
+.bp-meta .m .v { font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--ink); }
+.bp-meta .m .v.line { min-width: 150px; border-bottom: 1.5px solid var(--line); min-height: 22px; }
+
+.bp-sec { margin-bottom: 18px; }
+.bp-sec > .h {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 9px;
+  font-family: var(--font-display); font-weight: 700; font-size: 14.5px; color: var(--ink);
+}
+.bp-sec > .h .tag {
+  width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center;
+  background: var(--role-soft, var(--primary-soft)); color: var(--role-color, var(--primary-press));
+}
+.bp-sec > .h .tag svg { width: 13px; height: 13px; }
+
+.bp-strengths { display: flex; gap: 8px; flex-wrap: wrap; }
+.bp-strengths .s {
+  padding: 7px 13px; border-radius: 999px; font-weight: 700; font-size: 13px;
+  background: var(--role-soft, var(--primary-soft)); color: var(--role-color, var(--primary-press));
+}
+
+.bp-abil { display: grid; gap: 8px; }
+.bp-abil .a { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; }
+.bp-abil .a .ck {
+  width: 19px; height: 19px; border-radius: 6px; flex: 0 0 auto; margin-top: 1px;
+  border: 2px solid var(--role-color, var(--primary)); display: grid; place-items: center;
+  color: var(--role-color, var(--primary)); font-size: 12px; font-weight: 800;
+}
+.bp-abil .a b { color: var(--ink); }
+
+/* roadmap */
+.bp-road { display: flex; gap: 0; counter-reset: step; }
+.bp-road .step {
+  flex: 1; position: relative; padding: 0 8px; text-align: center;
+}
+.bp-road .step .dot {
+  width: 30px; height: 30px; border-radius: 50%; margin: 0 auto 8px;
+  background: var(--role-color, var(--primary)); color: #fff;
+  display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 14px;
+  position: relative; z-index: 1;
+}
+.bp-road .step::before {
+  content: ""; position: absolute; top: 15px; left: -50%; width: 100%; height: 3px;
+  background: var(--role-soft, var(--primary-soft)); z-index: 0;
+}
+.bp-road .step:first-child::before { display: none; }
+.bp-road .step .st { font-weight: 700; font-size: 12.5px; }
+.bp-road .step .sd { font-size: 11.5px; color: var(--ink-soft); margin-top: 2px; line-height: 1.35; }
+
+.bp-pledge {
+  background: var(--surface-2); border: 1.5px dashed var(--line);
+  border-radius: 14px; padding: 14px 16px;
+}
+.bp-pledge .q { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-bottom: 8px; }
+.bp-pledge .write-line { height: 22px; border-bottom: 1.5px solid var(--line); margin-bottom: 10px; }
+.bp-pledge .filled { font-size: 15px; line-height: 1.6; color: var(--ink); font-weight: 600; }
+
+.bp-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  border-top: 2px dashed var(--line); margin-top: 4px; padding-top: 14px;
+  font-size: 12px; color: var(--ink-faint); font-weight: 600;
+}
+.bp-foot .sign { display: flex; align-items: flex-end; gap: 10px; }
+.bp-foot .sign .sline { width: 130px; border-bottom: 1.5px solid var(--line); height: 20px; }
+.bp-foot .sign .sk { font-size: 11px; }
+
+/* ============================================================
+   Editable mode (user types into the card)
+   ============================================================ */
+.bp-sec .h .hint { font-family: var(--font-body); font-weight: 600; font-size: 12px; color: var(--ink-faint); }
+
+.bp-input {
+  font-family: var(--font-body); font-weight: 600; font-size: 14px;
+  border: none; border-bottom: 1.6px solid var(--line); background: transparent;
+  outline: none; padding: 3px 2px; color: var(--ink); width: 100%; min-width: 0; border-radius: 0;
+}
+.bp-input:focus { border-color: var(--role-color, var(--primary)); }
+.bp-input::placeholder { color: var(--ink-faint); font-weight: 500; }
+
+.bp-meta .m .bp-input { font-family: var(--font-display); font-weight: 700; font-size: 15px; min-width: 110px; }
+
+.bp-head-input {
+  font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.1;
+  color: #fff; background: transparent; border: none;
+  border-bottom: 2px solid rgba(255,255,255,.45); outline: none;
+  padding: 2px 0; width: 100%; max-width: 360px; margin: 2px 0;
+}
+.bp-head-input::placeholder { color: rgba(255,255,255,.6); }
+.bp-head-input:focus { border-color: #fff; }
+
+.bp-strength-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+@media (max-width: 560px){ .bp-strength-grid { grid-template-columns: 1fr 1fr; } }
+.bp-chip-input {
+  font-family: var(--font-body); font-weight: 700; font-size: 13px; text-align: center;
+  padding: 9px 8px; border-radius: 999px; outline: none; width: 100%; min-width: 0;
+  background: var(--role-soft, var(--primary-soft)); color: var(--role-color, var(--primary-press));
+  border: 1.5px dashed color-mix(in srgb, var(--role-color, var(--primary)) 40%, #fff);
+}
+.bp-chip-input::placeholder { color: var(--role-color, var(--primary)); opacity: .55; font-weight: 600; }
+.bp-chip-input:focus { border-style: solid; }
+
+.bp-abil .a .ck { background: transparent; }
+.bp-abil .a .bp-input { flex: 1; }
+.bp-road.editable { align-items: flex-start; }
+.bp-road.editable .step { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.bp-step-input {
+  font-family: var(--font-display); font-weight: 700; font-size: 12.5px; text-align: center;
+  width: 100%; border: none; border-bottom: 1.4px solid var(--line); background: transparent; outline: none; padding: 2px;
+}
+.bp-step-sub {
+  font-family: var(--font-body); font-size: 11px; text-align: center; color: var(--ink-soft);
+  width: 100%; border: none; background: transparent; outline: none; padding: 1px;
+}
+.bp-step-input:focus, .bp-step-sub:focus { border-bottom: 1.4px solid var(--role-color, var(--primary)); }
+.bp-step-input::placeholder, .bp-step-sub::placeholder { color: var(--ink-faint); font-weight: 500; }
+
+.bp-area {
+  width: 100%; resize: none; font-family: var(--font-body); font-weight: 600; font-size: 14px;
+  line-height: 1.6; border: none; background: transparent; outline: none; color: var(--ink);
+  border-bottom: 1.5px dashed var(--line); padding: 4px 2px;
+}
+.bp-area::placeholder { color: var(--ink-faint); font-weight: 500; }
+
+/* signature pad (mouse) */
+.sign-pad-wrap { position: relative; display: inline-block; }
+.sign-pad {
+  display: block; width: 200px; height: 54px;
+  border-bottom: 1.5px solid var(--line);
+  touch-action: none; cursor: crosshair;
+}
+.sign-hint {
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+  color: var(--ink-faint); font-size: 12px; font-weight: 600; pointer-events: none; white-space: nowrap;
+}
+.sign-clear {
+  position: absolute; right: 0; top: -6px;
+  font-size: 11px; font-weight: 700; color: var(--ink-soft);
+  background: var(--surface-2); border-radius: 999px; padding: 2px 9px;
+  box-shadow: inset 0 0 0 1px var(--line); cursor: pointer;
+}
+.sign-clear:hover { color: var(--ink); }
+
+/* ============================================================
+   Print
+   ============================================================ */
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  html, body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .bp-card {
+    box-shadow: none !important; border: 1.5px solid #d9d9d9 !important;
+    width: 100%; max-width: 180mm; page-break-inside: avoid;
+  }
+  .bp-head { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .bp-head, .bp-strengths .s, .bp-chip-input, .bp-sec > .h .tag, .bp-road .step .dot,
+  .bp-road .step::before, .bp-card .bp-grid-bg {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+
+  /* app-level print: keep only the blueprint card */
+  .app-wrap { padding: 0 !important; display: block !important; }
+  .stage { max-width: none !important; }
+  .print-card-area { display: block !important; }
+  .print-card-area .bp-card { margin: 0 auto; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- ============================================================
+     icons.js — SVG icon set (24x24, currentColor) → window.ICONS
+     ============================================================ -->
+<script>
+(function () {
+  const s = (inner, vb = "0 0 24 24") =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+
+  const ICONS = {
+    /* ---- roles ---- */
+    planner: s('<path d="M4 5h16M4 5v14M4 19h16M20 5v14"/><path d="M8 9h8M8 13h5"/><circle cx="17.5" cy="14" r="1.4" fill="currentColor" stroke="none"/>'),
+    sysdesign: s('<circle cx="6" cy="6.5" r="2.3"/><circle cx="18" cy="7" r="2.3"/><circle cx="9.5" cy="18" r="2.3"/><path d="M8.2 6.7l7.5.2M7.2 8.4l1.6 7.4M11.5 16.7l5.3-7.8"/>'),
+    content: s('<rect x="4" y="8" width="12.5" height="11.5" rx="2"/><path d="M7.5 5h11a1.5 1.5 0 0 1 1.5 1.5v10"/><path d="M7.5 12.5h5.5M7.5 16h3.5"/>'),
+    level: s('<path d="M4 20l4.5-6.5h4L17 6h3"/><circle cx="4" cy="20" r="1.7" fill="currentColor" stroke="none"/><circle cx="20" cy="6" r="1.7" fill="currentColor" stroke="none"/><path d="M11.5 9.5l1 1"/>'),
+    balance: s('<path d="M12 4v16M7 20h10"/><path d="M4.5 8.5l7.5-2 7.5 2"/><path d="M4.5 8.5l-2.2 5h4.4zM19.5 8.5l-2.2 5h4.4z"/>'),
+    narrative: s('<path d="M12 7c-2-1.4-5-1.4-7.5 0v12c2.5-1.4 5.5-1.4 7.5 0 2-1.4 5-1.4 7.5 0V7c-2.5-1.4-5.5-1.4-7.5 0Z"/><path d="M12 7v12"/>'),
+    uxui: s('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><path d="M7 13h5M7 16h7"/><circle cx="6" cy="6.5" r="0.9" fill="currentColor" stroke="none"/>'),
+    programmer: s('<path d="M8 8l-4 4 4 4"/><path d="M16 8l4 4-4 4"/><path d="M13.5 6l-3 12"/>'),
+    concept: s('<path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.3 0-.9.8-1.6 1.7-1.6H16a4 4 0 0 0 4-4c0-4.4-3.6-8.2-8-8.2Z"/><circle cx="7.5" cy="11" r="1.1" fill="currentColor" stroke="none"/><circle cx="11" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8" r="1.1" fill="currentColor" stroke="none"/>'),
+    modeler: s('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M12 3v9m0 0l8-4.5M12 12l-8-4.5M12 12v9"/>'),
+    animator: s('<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 9l5-3v12l-5-3"/><path d="M8 10v4l3.5-2L8 10Z" fill="currentColor" stroke="none"/>'),
+    sound: s('<path d="M4 9v6M8 5v14M12 8v8M16 6v12M20 10v4"/>'),
+    qa: s('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M8 10.5l2 2 3.5-3.5"/>'),
+    director: s('<path d="M3 5l4 2 5-3 5 3 4-2v11l-4 2-5-3-5 3-4-2V5Z"/><path d="M7 7v11M12 4v14M17 7v11"/>'),
+    biz: s('<path d="M4 19V10M9 19V5M14 19v-6M19 19V8"/><path d="M3 19h18"/>'),
+    gm: s('<path d="M12 21s-7-4.5-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 3.5C19 16.5 12 21 12 21Z"/><path d="M9 11h6"/>'),
+
+    /* ---- UI ---- */
+    logo: s('<path d="M6 8h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z"/><path d="M8 13h2M9 12v2"/><circle cx="15" cy="12.5" r="1" fill="currentColor" stroke="none"/><circle cx="17" cy="14.5" r="1" fill="currentColor" stroke="none"/>'),
+    arrow: s('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+    back: s('<path d="M19 12H5M11 18l-6-6 6-6"/>'),
+    check: s('<path d="M5 12l5 5L20 6"/>'),
+    star: s('<path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 17l-5.3 2.6 1.1-6L3.4 9.4l6-.8L12 3Z"/>'),
+    sparkle: s('<path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><path d="M12 8.5l1.5 2 2 1.5-2 1.5L12 15.5l-1.5-2-2-1.5 2-1.5L12 8.5Z" fill="currentColor" stroke="none"/>'),
+    route: s('<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V14a3.5 3.5 0 0 0 3.5 3.5H15"/>'),
+    bolt: s('<path d="M13 3L4 14h6l-1 7 9-11h-6l1-7Z"/>'),
+    flag: s('<path d="M5 21V4M5 5h11l-2 4 2 4H5"/>'),
+    print: s('<path d="M7 8V3h10v5M7 18H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/>'),
+    heart: s('<path d="M12 21s-7-4.5-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 3.5C19 16.5 12 21 12 21Z"/>'),
+    brain: s('<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5 3 3 0 0 0 2 5 2.5 2.5 0 0 0 4 .5V4.5A2.5 2.5 0 0 0 9 4Z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 1 5 3 3 0 0 1-2 5 2.5 2.5 0 0 1-4 .5V4.5A2.5 2.5 0 0 1 15 4Z"/>'),
+    refresh: s('<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>'),
+    pin: s('<path d="M12 21s6-5.7 6-10a6 6 0 1 0-12 0c0 4.3 6 10 6 10Z"/><circle cx="12" cy="11" r="2.2"/>'),
+    grid: s('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+    clock: s('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>'),
+    chat: s('<path d="M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1Z"/><path d="M8 10h8M8 13h5"/>'),
+  };
+
+  window.ICONS = ICONS;
+})();
+</script>
+
+<!-- ============================================================
+     data.js — roles, traits, missions, scoring → window.GAME
+     직군 분류는 실제 게임 회사 구조 기준
+     ============================================================ -->
+<script>
+(function () {
+
+  /* ---- trait axes (10) ---- */
+  const AXES = [
+    { key: "cre", label: "창의" },
+    { key: "log", label: "논리" },
+    { key: "vis", label: "미감" },
+    { key: "emp", label: "공감" },
+    { key: "det", label: "꼼꼼" },
+    { key: "lea", label: "리더십" },
+    { key: "com", label: "소통" },
+    { key: "spa", label: "공간" },
+    { key: "sen", label: "감각" },
+    { key: "sys", label: "시스템" },
+  ];
+
+  const P = (arr) => {
+    const o = {};
+    AXES.forEach((a, i) => (o[a.key] = arr[i] || 0));
+    return o;
+  };
+
+  //                          cre log vis emp det lea com spa sen sys
+  const ROLES = [
+    /* ---------- 기획 (게임 디자인) ---------- */
+    {
+      id: "sysdesign", name: "시스템 기획자", en: "System Designer", color: "#ff6a45", dept: "기획",
+      blurb: "게임의 뼈대를 세우는 사람. 규칙·재화·성장 구조를 데이터로 설계해 개발이 굴러가게 만듭니다.",
+      profile: P([1,3,0,1,2,0,1,0,0,3]),
+      abilities: [
+        ["구조적 사고", "규칙·재화·성장을 하나의 시스템으로 설계"],
+        ["데이터 테이블 설계", "엑셀·VBA로 수치 구조를 짜 개발에 전달"],
+        ["기획서 작성", "기획 의도를 명확한 스펙 문서로 번역"],
+        ["개발 이해", "프로그래머와 소통할 기술적 이해도"],
+      ],
+      roadmap: [
+        ["탐색", "좋아하는 게임의 시스템을 분해·분석"],
+        ["기초", "엑셀·기획서 작성, 시스템 기획서 연습"],
+        ["입문", "완성한 게임 1개 + 시스템 기획 포트폴리오"],
+        ["성장", "주니어 시스템 기획 → 코어 시스템 설계"],
+      ],
+      tools: ["엑셀·VBA", "기획서·스펙", "데이터 테이블", "Unity·언리얼 기초"],
+      pledge: "내가 데이터로 가장 탄탄하게 설계하고 싶은 시스템은?",
+    },
+    {
+      id: "content", name: "콘텐츠 기획자", en: "Content Designer", color: "#ff9f1c", dept: "기획",
+      blurb: "게임에 살을 붙이는 사람. 퀘스트·몬스터·스킬 같은 즐길 거리를 구상하고 데이터로 채웁니다.",
+      profile: P([3,1,1,2,1,0,2,0,0,2]),
+      abilities: [
+        ["콘텐츠 발상", "퀘스트·몬스터·스킬을 재미있게 구성"],
+        ["시스템 활용", "기존 시스템 위에 콘텐츠를 얹는 응용력"],
+        ["데이터 작업", "테이블에 수치·내용을 정확히 입력"],
+        ["협업·소통", "아트·개발에 기획 의도를 전달"],
+      ],
+      roadmap: [
+        ["탐색", "좋아하는 게임의 콘텐츠를 뜯어보기"],
+        ["기초", "콘텐츠 기획서·데이터 테이블 연습"],
+        ["입문", "퀘스트·콘텐츠 기획 포트폴리오"],
+        ["성장", "콘텐츠 기획 → 메인 콘텐츠 리드"],
+      ],
+      tools: ["기획서", "엑셀", "스크립트 툴", "레퍼런스 분석"],
+      pledge: "내가 플레이어에게 가장 안겨주고 싶은 '즐길 거리'는?",
+    },
+    {
+      id: "level", name: "레벨 디자이너", en: "Level Designer", color: "#5ab552", dept: "기획",
+      blurb: "플레이 공간을 짓는 사람. 맵 구조와 동선·난이도를 설계해 '어떻게 노는지'를 만듭니다.",
+      profile: P([1,2,1,2,1,0,0,3,0,2]),
+      abilities: [
+        ["공간 설계", "맵 구조와 동선을 직관적으로 구성"],
+        ["난이도 조율", "몬스터 배치·전투 흐름으로 긴장과 보상 설계"],
+        ["플레이어 시점", "유저가 느낄 경험을 먼저 상상"],
+        ["툴 활용", "맵 에디터·엔진으로 직접 구현"],
+      ],
+      roadmap: [
+        ["탐색", "좋아하는 맵·스테이지의 동선 분석"],
+        ["기초", "맵 에디터·레벨 기획서 연습"],
+        ["입문", "레벨 디자인 포트폴리오 제작"],
+        ["성장", "레벨 디자이너 → 시니어 레벨 디렉션"],
+      ],
+      tools: ["맵 에디터", "Unity·언리얼", "레벨 기획서", "레퍼런스"],
+      pledge: "내가 설계하고 싶은 '잊지 못할 한 공간'은?",
+    },
+    {
+      id: "balance", name: "밸런스 기획자", en: "Balance Designer", color: "#b07d1f", dept: "기획",
+      blurb: "게임의 저울을 맞추는 사람. 전투·성장·재화 수치를 조율해 공정하고 오래 즐길 균형을 만듭니다.",
+      profile: P([0,3,0,1,3,0,0,0,0,2]),
+      abilities: [
+        ["수치 감각", "전투·성장·재화 밸런스의 기준 설정"],
+        ["데이터 분석", "지표를 읽고 수치를 정교하게 조정"],
+        ["논리적 검증", "계산·시뮬레이션으로 균형을 입증"],
+        ["엑셀·수식", "방대한 수치 테이블을 다루는 역량"],
+      ],
+      roadmap: [
+        ["탐색", "게임의 성장·재화 구조를 수치로 분석"],
+        ["기초", "엑셀·통계, 밸런스 기획서 연습"],
+        ["입문", "밸런스 시트·시뮬레이션 포트폴리오"],
+        ["성장", "밸런스 기획 → 이코노미 디자인"],
+      ],
+      tools: ["엑셀·함수", "데이터 분석", "통계", "시뮬레이션"],
+      pledge: "내가 가장 공정하게 맞추고 싶은 '균형'은?",
+    },
+    {
+      id: "narrative", name: "내러티브 / 시나리오 기획자", en: "Narrative Designer", color: "#e0588b", dept: "기획",
+      blurb: "세계와 이야기를 짓는 사람. 세계관·캐릭터·대사로 플레이어를 이야기 속으로 끌어들입니다.",
+      profile: P([3,0,1,2,0,0,3,0,1,1]),
+      abilities: [
+        ["세계관·서사", "매력적인 설정과 이야기 구성"],
+        ["게임 글쓰기", "시각화·동선을 고려한 시나리오 작성"],
+        ["기획 이해", "퀘스트·콘텐츠 기획과 결합하는 능력"],
+        ["연출 감각", "컷신·대사의 흐름과 카메라 이해"],
+      ],
+      roadmap: [
+        ["탐색", "세계관·시놉시스·짧은 이야기 습작"],
+        ["기초", "시나리오·퀘스트 기획서 연습"],
+        ["입문", "세계관·인물 설정 포트폴리오"],
+        ["성장", "내러티브 기획 → 리드 내러티브"],
+      ],
+      tools: ["시나리오 문서", "엑셀(스크립트)", "세계관 설정", "연출 레퍼런스"],
+      pledge: "내가 가장 들려주고 싶은 '이야기'는?",
+    },
+
+    /* ---------- 디자인 / 아트 ---------- */
+    {
+      id: "uxui", name: "UI / UX 디자이너", en: "UI/UX Designer", color: "#36a9f4", dept: "디자인",
+      blurb: "플레이어와 게임을 잇는 사람. 화면 흐름과 정보 구조를 설계해 헤매지 않고 몰입하게 합니다.",
+      profile: P([2,2,3,3,2,0,1,1,0,1]),
+      abilities: [
+        ["사용자 공감", "플레이어 입장에서 불편함을 먼저 발견"],
+        ["정보 구조화", "복잡한 기능을 명료한 흐름으로 정리"],
+        ["비주얼 위계", "중요한 것이 먼저 보이도록 화면 설계"],
+        ["프로토타이핑", "Figma로 만들어 보고 테스트로 검증"],
+      ],
+      roadmap: [
+        ["탐색", "좋은·나쁜 게임 UI를 매일 수집·메모"],
+        ["기초", "Figma·UI 기본기, 컴포넌트 연습"],
+        ["입문", "게임 UI 리디자인 포트폴리오"],
+        ["성장", "주니어 → UX 리서치·인터랙션 전문화"],
+      ],
+      tools: ["Figma", "와이어프레임", "디자인 시스템", "사용성 테스트"],
+      pledge: "내가 가장 쉽고 즐겁게 만들고 싶은 화면은?",
+    },
+    {
+      id: "concept", name: "원화 / 컨셉 아티스트", en: "Concept Artist", color: "#ff77b1", dept: "아트",
+      blurb: "세계관의 첫 얼굴. 캐릭터와 배경의 분위기를 그림으로 정의합니다.",
+      profile: P([3,0,3,1,1,0,0,1,2,0]),
+      abilities: [
+        ["드로잉 기본기", "인체·투시·구도를 안정적으로 표현"],
+        ["색과 분위기 감각", "장면의 무드를 색으로 설계"],
+        ["컨셉 발상력", "설정을 시각적 아이디어로 확장"],
+        ["레퍼런스 분석", "자료를 모아 설득력 있는 디자인으로"],
+      ],
+      roadmap: [
+        ["탐색", "매일 드로잉·모작으로 손 풀기"],
+        ["기초", "인체·투시·색채 이론 다지기"],
+        ["입문", "컨셉 시트·세계관 포트폴리오"],
+        ["성장", "캐릭터·배경·프롭 원화 전문화"],
+      ],
+      tools: ["Photoshop", "Procreate", "Clip Studio", "색채이론"],
+      pledge: "내가 그림으로 가장 보여주고 싶은 '세계'는?",
+    },
+    {
+      id: "modeler", name: "3D 모델러", en: "3D Modeler", color: "#14b3a3", dept: "아트",
+      blurb: "형태를 빚는 손. 2D 컨셉을 입체로 살려 만질 듯한 캐릭터·오브젝트를 만듭니다.",
+      profile: P([2,1,3,0,3,0,0,3,1,1]),
+      abilities: [
+        ["공간·형태 지각", "머릿속에서 입체를 자유롭게 회전"],
+        ["토폴로지·디테일", "깔끔한 면 구성과 섬세한 표현"],
+        ["텍스처·재질", "재질감으로 사실감과 매력을 부여"],
+        ["소프트웨어 숙련", "모델링 툴을 손처럼 다루기"],
+      ],
+      roadmap: [
+        ["탐색", "3D 툴로 첫 오브젝트 모델링"],
+        ["기초", "하드서피스·캐릭터 기본 다지기"],
+        ["입문", "게임용 로우폴리 포트폴리오"],
+        ["성장", "캐릭터·환경·룩뎁 전문화"],
+      ],
+      tools: ["Maya·Blender", "ZBrush", "Substance", "Topology"],
+      pledge: "내가 입체로 가장 만들어보고 싶은 '존재'는?",
+    },
+    {
+      id: "animator", name: "애니메이터", en: "Animator", color: "#f4623a", dept: "아트",
+      blurb: "생명을 부여하는 사람. 타이밍과 무게로 캐릭터에 감정과 움직임을 입힙니다.",
+      profile: P([3,1,2,1,2,0,0,2,3,0]),
+      abilities: [
+        ["모션 타이밍·연출", "타이밍과 무게로 설득력 있는 움직임"],
+        ["관찰력", "현실의 동작을 잘게 관찰하고 재현"],
+        ["애니메이션 12원칙", "연기와 과장으로 생동감 부여"],
+        ["리깅 협업", "기술적 제약 안에서 최선의 모션"],
+      ],
+      roadmap: [
+        ["탐색", "바운싱 볼·워크사이클 따라 만들기"],
+        ["기초", "애니 12원칙·연기 연습"],
+        ["입문", "캐릭터 액션 데모릴 제작"],
+        ["성장", "게임플레이·시네마틱 애니 전문화"],
+      ],
+      tools: ["Maya", "Spine", "모션 12원칙", "레퍼런스 연기"],
+      pledge: "내가 움직임으로 가장 표현하고 싶은 '감정'은?",
+    },
+
+    /* ---------- 프로그래밍 / 사운드 ---------- */
+    {
+      id: "programmer", name: "게임 프로그래머", en: "Game Programmer", color: "#7a5bff", dept: "개발",
+      blurb: "게임을 실제로 굴리는 사람. 기획·아트 리소스를 코드로 구현해 동작하는 게임을 만듭니다.",
+      profile: P([1,3,0,0,3,0,0,1,0,3]),
+      abilities: [
+        ["논리적 사고", "문제를 단계로 쪼개 명확하게 해결"],
+        ["자료구조·알고리즘", "효율적으로 동작하는 구조 설계"],
+        ["엔진·언어 숙련", "C#/C++과 엔진을 자유롭게 다루기"],
+        ["디버깅 끈기", "원인을 끝까지 추적하는 집요함"],
+      ],
+      roadmap: [
+        ["탐색", "C#/C++ 입문, 작은 프로그램 만들기"],
+        ["기초", "자료구조·알고리즘, 게임 클론 제작"],
+        ["입문", "엔진으로 완성작·팀 프로젝트 경험"],
+        ["성장", "클라이언트·서버·엔진 분야 심화"],
+      ],
+      tools: ["C#·C++", "Unity·Unreal", "Git", "자료구조"],
+      pledge: "내가 코드로 가장 만들어보고 싶은 '한 가지'는?",
+    },
+    {
+      id: "sound", name: "사운드 디자이너", en: "Sound Designer", color: "#5a6bd8", dept: "사운드",
+      blurb: "들리는 세계를 짓는 사람. 발소리부터 BGM까지, 귀로 느끼는 몰입을 설계합니다.",
+      profile: P([3,1,1,1,2,0,0,0,3,1]),
+      abilities: [
+        ["청각 감각", "미세한 소리 차이를 구분하는 귀"],
+        ["사운드 편집·믹싱", "소리를 다듬고 공간에 배치"],
+        ["분위기 연출", "장면의 감정을 소리로 끌어올리기"],
+        ["미들웨어 연동", "상황에 반응하는 인터랙티브 사운드"],
+      ],
+      roadmap: [
+        ["탐색", "생활 속 소리를 녹음·채집"],
+        ["기초", "DAW·음향 기본기 익히기"],
+        ["입문", "영상·게임에 사운드 입히기 포폴"],
+        ["성장", "SFX·BGM·테크니컬 사운드 전문화"],
+      ],
+      tools: ["DAW", "Wwise·FMOD", "폴리 녹음", "믹싱"],
+      pledge: "내가 소리로 가장 들려주고 싶은 '순간'은?",
+    },
+
+    /* ---------- QA / 사업 / 운영 / 리더십 ---------- */
+    {
+      id: "qa", name: "QA 엔지니어", en: "QA Engineer", color: "#3ec98a", dept: "QA",
+      blurb: "품질의 수호자. 누구보다 집요하게 버그를 찾아 출시 전 게임을 단단하게 만듭니다.",
+      profile: P([0,2,0,1,3,0,1,0,0,2]),
+      abilities: [
+        ["꼼꼼함·집요함", "끝까지 파고드는 검증 태도"],
+        ["재현·문서화", "버그를 명확한 절차로 기록·전달"],
+        ["테스트 설계", "빠짐없는 케이스를 체계적으로 구성"],
+        ["논리적 분류", "원인과 영향 범위를 구조적으로 파악"],
+      ],
+      roadmap: [
+        ["탐색", "좋아하는 게임의 버그 리포트 연습"],
+        ["기초", "테스트케이스 작성·SW 기초"],
+        ["입문", "QA 인턴·베타테스트 참여"],
+        ["성장", "기능·자동화(QA 엔지니어)·품질관리 전문화"],
+      ],
+      tools: ["Jira", "테스트케이스", "재현 영상", "기초 SQL"],
+      pledge: "내가 끝까지 지키고 싶은 '품질의 기준'은?",
+    },
+    {
+      id: "biz", name: "사업PM / 마케터", en: "Biz PM · Marketer", color: "#e08a00", dept: "사업",
+      blurb: "게임을 돈이 되게 하는 사람. BM·상품을 기획하고 시장에 알려 게임을 사업으로 키웁니다.",
+      profile: P([2,2,1,2,1,1,3,0,0,1]),
+      abilities: [
+        ["BM·상품 기획", "패키지·과금 모델로 수익을 설계"],
+        ["시장·트렌드 감각", "흐름을 읽고 기회를 포착"],
+        ["데이터 분석", "지표로 의사결정을 뒷받침"],
+        ["소통·협상", "내·외부 이해관계를 정렬"],
+      ],
+      roadmap: [
+        ["탐색", "게임 시장·BM·마케팅 사례 분석"],
+        ["기초", "데이터·마케팅 기본, 공모전"],
+        ["입문", "사업·마케팅 인턴 경험"],
+        ["성장", "퍼포먼스·브랜드·사업개발 전문화"],
+      ],
+      tools: ["데이터 분석", "SNS·광고", "시장조사", "기획·발표"],
+      pledge: "내가 세상에 가장 알리고 싶은 게임의 '매력'은?",
+    },
+    {
+      id: "gm", name: "라이브 운영 (GM)", en: "Live Ops · GM", color: "#9b5de5", dept: "운영",
+      blurb: "라이브의 최전선. 출시 후에도 플레이어 곁에서 게임을 건강하게 키워갑니다.",
+      profile: P([1,1,0,3,2,1,3,0,0,1]),
+      abilities: [
+        ["커뮤니티 공감", "플레이어의 마음을 먼저 읽기"],
+        ["신속한 대응", "이슈에 침착하고 빠르게 대처"],
+        ["데이터 기반 운영", "지표를 보며 이벤트·밸런스 운영"],
+        ["소통·중재", "유저와 팀 사이를 잇는 다리"],
+      ],
+      roadmap: [
+        ["탐색", "커뮤니티 활동·게임 운영 관찰"],
+        ["기초", "CS·데이터·문서화 역량"],
+        ["입문", "운영·CM 인턴 경험"],
+        ["성장", "이벤트·밸런스·커뮤니티 매니저 전문화"],
+      ],
+      tools: ["CS 툴", "데이터 모니터링", "공지·소통", "이벤트 기획"],
+      pledge: "내가 플레이어에게 가장 지키고 싶은 '약속'은?",
+    },
+    {
+      id: "director", name: "게임 PD / 디렉터", en: "Producer / Director", color: "#2f3a8c", dept: "리더십",
+      blurb: "배의 선장. 비전을 정하고 일정·자원을 관리하며 흩어진 전문가들을 하나의 게임으로 이끕니다.",
+      profile: P([2,2,1,2,1,3,3,0,1,2]),
+      abilities: [
+        ["비전·의사결정", "방향을 정하고 책임 있게 결정"],
+        ["리더십·조율", "다양한 전문가를 한 팀으로"],
+        ["넓은 시야", "모든 직군의 일을 이해하는 폭"],
+        ["일정·리스크 관리", "출시까지 자원과 위험을 통제"],
+      ],
+      roadmap: [
+        ["탐색", "여러 직군을 두루 경험해 보기"],
+        ["기초", "한 분야 전문성 + 협업 경험 쌓기"],
+        ["입문", "작은 팀 리드·인디 게임 출시"],
+        ["성장", "파트장 → 디렉터·PD"],
+      ],
+      tools: ["프로젝트 관리", "의사결정", "일정·리스크", "발표·설득"],
+      pledge: "내가 끝까지 지키고 싶은 게임의 '비전'은?",
+    },
+  ];
+
+  /* role icons share the role id (see icons.js keys) */
+  ROLES.forEach((r) => { r.icon = r.id; });
+
+  /* ---- missions ---- */
+  const A = (obj) => obj;
+
+  const MISSIONS = [
+    {
+      id: "m1", dept: "기획팀", title: "게임 기획실", icon: "sysdesign", color: "#ff6a45",
+      intro: "신작의 뼈대를 잡는 기획실입니다. 게임 기획은 한 가지가 아니에요 — 어떤 결이 당신과 맞을까요?",
+      steps: [
+        {
+          kind: "sliders",
+          q: "캐릭터 성장 곡선을 직접 조율해 보세요. (정답은 없어요 — 감을 잡는 단계)",
+          sliders: [
+            { lab: "성장 속도", l: "느긋", r: "초고속", def: 50 },
+            { lab: "보상 빈도", l: "가끔", r: "팡팡", def: 60 },
+            { lab: "난이도", l: "순한맛", r: "매운맛", def: 45 },
+          ],
+        },
+        {
+          kind: "choice", cols: 3,
+          q: "기획에도 여러 갈래가 있어요. 가장 해보고 싶은 일은?",
+          options: [
+            { t: "시스템 설계", d: "규칙·재화를 데이터로 짜기", axes: A({ sys: 3, log: 1, det: 1 }), fb: "게임의 뼈대를 데이터로 세우는 일 — 시스템 기획이에요." },
+            { t: "콘텐츠 구성", d: "퀘스트·몬스터·스킬 만들기", axes: A({ cre: 2, sys: 1, com: 1 }), fb: "즐길 거리를 빚어내는 일 — 콘텐츠 기획이에요." },
+            { t: "공간·동선 설계", d: "맵·난이도 배치하기", axes: A({ spa: 3, emp: 1 }), fb: "플레이 공간을 짓는 일 — 레벨 디자인이에요." },
+            { t: "수치 밸런싱", d: "전투·성장·재화 조율", axes: A({ log: 2, det: 2 }), fb: "게임의 저울을 맞추는 일 — 밸런스 기획이에요." },
+            { t: "세계관·스토리", d: "설정·캐릭터·대사 쓰기", axes: A({ cre: 2, com: 2 }), fb: "이야기를 짓는 일 — 내러티브 기획이에요." },
+          ],
+        },
+        {
+          kind: "choice", cols: 3,
+          q: "기획서를 쓸 때, 당신의 방식에 가장 가까운 것은?",
+          options: [
+            { t: "표·수치로 정확하게", d: "데이터 테이블처럼", axes: A({ det: 2, sys: 1 }) },
+            { t: "그림·예시로 보여주며", d: "이미지가 떠오르게", axes: A({ vis: 1, cre: 2 }) },
+            { t: "설득하는 글로", d: "읽는 사람이 납득하게", axes: A({ com: 2, emp: 1 }) },
+          ],
+        },
+      ],
+    },
+    {
+      id: "m2", dept: "개발팀", title: "코드 디버그 룸", icon: "programmer", color: "#7a5bff",
+      intro: "캐릭터가 점프를 못 합니다. 코드 조각이 뒤섞였어요. 순서를 바로잡아 주세요.",
+      steps: [
+        {
+          kind: "sequence",
+          q: "캐릭터가 '점프 후 착지'하도록 실행 순서를 맞춰 보세요. (위에서부터 차례로 선택)",
+          blocks: [
+            { id: "in", label: "Space 키 입력 감지", mono: "onKeyDown(Space)" },
+            { id: "jump", label: "위로 점프 힘 적용", mono: "velocity.y = jumpForce" },
+            { id: "grav", label: "중력으로 점점 하강", mono: "velocity.y -= gravity" },
+            { id: "hit", label: "바닥과 충돌 검사", mono: "if (onGround)" },
+            { id: "land", label: "착지 처리·정지", mono: "velocity.y = 0" },
+          ],
+          correct: ["in", "jump", "grav", "hit", "land"],
+          reward: A({ log: 2, sys: 1, det: 1 }),
+        },
+        {
+          kind: "choice", cols: 3,
+          q: "버그가 도무지 안 잡힐 때, 당신은?",
+          options: [
+            { t: "로그를 끝까지", d: "한 줄씩 파고든다", axes: A({ det: 2, log: 1 }), fb: "끈질긴 추적은 프로그래머의 무기예요." },
+            { t: "구조를 다시", d: "전체를 새로 그린다", axes: A({ sys: 2, log: 1 }), fb: "한 발 물러나 구조를 보는 시야가 좋아요." },
+            { t: "동료에게 공유", d: "빠르게 함께 본다", axes: A({ com: 2, emp: 1 }), fb: "막힐 때 빠르게 공유하는 것도 실력이죠." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "m3", dept: "아트팀", title: "컨셉 아트 스튜디오", icon: "concept", color: "#ff77b1",
+      intro: "새 던전의 첫인상을 정할 차례. 색과 분위기로 세계의 무드를 잡아봅시다.",
+      steps: [
+        {
+          kind: "swatch",
+          q: "새 던전에 가장 끌리는 분위기 팔레트는?",
+          options: [
+            { name: "고대 신전", sub: "따뜻한 금빛·신비", colors: ["#caa64a", "#7a5a2e", "#1f8a7a", "#f2e6c2"], axes: A({ vis: 2, sen: 1 }) },
+            { name: "폐허 도시", sub: "잿빛·녹슨 철", colors: ["#6b6f76", "#3b3f46", "#b5603a", "#d9d2c6"], axes: A({ vis: 2, cre: 1 }) },
+            { name: "심해 동굴", sub: "깊은 청록·발광", colors: ["#0e3a52", "#1f7a8c", "#5fe0d0", "#0a1f2e"], axes: A({ vis: 1, cre: 2 }) },
+          ],
+        },
+        {
+          kind: "choice", cols: 3,
+          q: "아트 작업 중 당신이 가장 끌리는 일은?",
+          options: [
+            { t: "캐릭터 그리기", d: "표정·성격을 디자인", axes: A({ cre: 2, vis: 1 }) },
+            { t: "분위기 연출", d: "빛과 색으로 무드", axes: A({ vis: 2, sen: 1 }) },
+            { t: "세계관 상상", d: "설정을 시각화", axes: A({ cre: 2, sys: 1 }) },
+          ],
+        },
+      ],
+    },
+    {
+      id: "m4", dept: "아트팀", title: "3D · 모션 랩", icon: "modeler", color: "#f4623a",
+      intro: "컨셉이 정해졌으니 이제 살아 움직이게 할 시간. 형태와 움직임의 세계입니다.",
+      steps: [
+        {
+          kind: "choice", cols: 2,
+          q: "캐릭터에 생명을 불어넣는 첫 단계, 무엇이 더 끌리나요?",
+          options: [
+            { t: "입체 형태 만들기", d: "흙을 빚듯 모델을 조각 (모델링)", axes: A({ spa: 3, det: 1, vis: 1 }), fb: "공간을 머릿속에서 회전시키는 사람 — 모델러 기질이에요." },
+            { t: "움직임 불어넣기", d: "타이밍과 무게로 연기 (애니메이션)", axes: A({ sen: 2, cre: 1, spa: 1 }), fb: "흐름과 감정을 읽는 눈 — 애니메이터 기질이에요." },
+          ],
+        },
+        {
+          kind: "rhythm",
+          q: "점프 모션의 '타이밍'을 패드로 느껴보세요. 리듬에 맞춰 가볍게 탭!",
+        },
+        {
+          kind: "choice", cols: 2,
+          q: "작업할 때 더 신경 쓰는 쪽은?",
+          options: [
+            { t: "정확한 디테일", d: "형태와 면을 깔끔하게", axes: A({ det: 2, spa: 1 }) },
+            { t: "자연스러운 흐름", d: "움직임의 리듬과 연기", axes: A({ sen: 2, cre: 1 }) },
+          ],
+        },
+      ],
+    },
+    {
+      id: "m5", dept: "사운드팀", title: "사운드 부스", icon: "sound", color: "#5a6bd8",
+      intro: "눈을 감아 보세요. 이 게임은 어떤 소리로 기억될까요? 귀로 짓는 세계입니다.",
+      steps: [
+        {
+          kind: "choice", cols: 3,
+          q: "이 전투 장면, 어떤 소리로 채울까요?",
+          options: [
+            { t: "묵직한 타격감", d: "한 방의 효과음", axes: A({ sen: 2, det: 1 }) },
+            { t: "긴장의 BGM", d: "감정을 끌어올리는 음악", axes: A({ sen: 2, cre: 1 }) },
+            { t: "생생한 환경음", d: "현장감을 더하는 앰비언스", axes: A({ sen: 1, emp: 1, det: 1 }) },
+          ],
+        },
+        {
+          kind: "rhythm",
+          q: "사운드의 리듬감을 느껴보세요. 박자에 맞춰 패드를 탭!",
+        },
+        {
+          kind: "choice", cols: 2,
+          q: "소리를 만들 때 당신은?",
+          options: [
+            { t: "미세한 차이까지", d: "끝까지 듣고 다듬는다", axes: A({ det: 2, sen: 1 }), fb: "예민한 귀와 집요함 — 사운드 디자이너의 자질이에요." },
+            { t: "감정을 상상하며", d: "장면의 느낌부터 그린다", axes: A({ cre: 2, sen: 1 }) },
+          ],
+        },
+      ],
+    },
+    {
+      id: "m6", dept: "디자인팀", title: "UX 테스트 룸", icon: "uxui", color: "#36a9f4",
+      intro: "플레이어가 첫 화면에서 길을 잃었습니다. 어떻게 하면 헤매지 않게 도울 수 있을까요?",
+      steps: [
+        {
+          kind: "choice", cols: 3,
+          q: "길 잃은 플레이어를 돕는 가장 좋은 방법은?",
+          options: [
+            { t: "핵심 버튼 강조", d: "크고 분명하게", axes: A({ vis: 2, emp: 1 }) },
+            { t: "단계별 가이드", d: "흐름으로 안내", axes: A({ emp: 2, log: 1 }) },
+            { t: "군더더기 제거", d: "불필요한 걸 덜어낸다", axes: A({ vis: 1, emp: 1, det: 1 }) },
+          ],
+        },
+        {
+          kind: "choice", cols: 2,
+          q: "두 화면 시안 중, 당신의 선택은?",
+          options: [
+            { t: "깔끔·명확형", d: "정보가 한눈에, 위계가 또렷", axes: A({ vis: 2, emp: 1 }), fb: "사용자의 이해를 우선하는 UX 감각이에요." },
+            { t: "개성·표현형", d: "분위기와 인상을 강조", axes: A({ cre: 2, vis: 1 }), fb: "브랜드 인상을 중시하는 비주얼 감각이에요." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "m7", dept: "QA팀", title: "버그 헌트", icon: "qa", color: "#3ec98a",
+      intro: "출시가 코앞! 화면 곳곳에 '깨진 타일'이 숨어 있어요. 모두 찾아내 주세요.",
+      steps: [
+        {
+          kind: "bughunt",
+          q: "정상 타일(🟩) 사이에 숨은 '버그 타일'을 모두 찾아 탭하세요.",
+          good: "🟩",
+          bugs: ["🟥", "⬛", "🟨", "🟪"],
+          gridSize: 20,
+          bugCount: 5,
+          reward: A({ det: 3, sys: 1 }),
+        },
+        {
+          kind: "choice", cols: 3,
+          q: "출시 전날 작은 버그를 발견했다. 당신은?",
+          options: [
+            { t: "정확히 기록", d: "재현 절차를 문서로", axes: A({ det: 2, com: 1 }) },
+            { t: "영향부터 분석", d: "범위와 위험도 파악", axes: A({ sys: 2, log: 1 }) },
+            { t: "끝까지 확인", d: "추가 버그가 없는지", axes: A({ det: 2, sys: 1 }) },
+          ],
+        },
+      ],
+    },
+    {
+      id: "m8", dept: "라이브 · 사업 · 리더십", title: "출시 위기 대응", icon: "director", color: "#2f3a8c",
+      intro: "드디어 출시! 그런데 첫날부터 서버 폭주에 커뮤니티가 들끓습니다. 당신의 본능은?",
+      steps: [
+        {
+          kind: "choice", cols: 3,
+          q: "혼란의 한가운데, 당신이 가장 먼저 향하는 곳은?",
+          options: [
+            { t: "팀을 지휘", d: "우선순위를 정하고 결정", axes: A({ lea: 3, com: 1, sys: 1 }), fb: "혼란 속에서 방향을 잡는 힘 — 디렉터의 자질이에요." },
+            { t: "공지·상품 정비", d: "상황을 알리고 대응책 마련", axes: A({ com: 2, log: 1, emp: 1 }), fb: "메시지와 사업 감각 — 사업PM·마케팅의 강점이에요." },
+            { t: "유저 곁으로", d: "커뮤니티를 안심시킨다", axes: A({ emp: 3, com: 1 }), fb: "플레이어 마음을 먼저 보는 눈 — 라이브 운영의 자질이에요." },
+          ],
+        },
+        {
+          kind: "choice", cols: 3,
+          q: "이 게임을 더 키우려면, 가장 먼저 할 일은?",
+          options: [
+            { t: "명확한 방향", d: "비전과 결정", axes: A({ lea: 2, sys: 1 }) },
+            { t: "데이터 분석", d: "시장·유저 지표", axes: A({ log: 2, com: 1 }) },
+            { t: "유저 경청", d: "목소리를 듣고 소통", axes: A({ emp: 2, com: 1 }) },
+          ],
+        },
+      ],
+    },
+  ];
+
+  /* ---- scoring ---- */
+  function emptyAxes() {
+    const o = {};
+    AXES.forEach((a) => (o[a.key] = 0));
+    return o;
+  }
+  function addAxes(target, delta, mult = 1) {
+    if (!delta) return;
+    Object.keys(delta).forEach((k) => { target[k] = (target[k] || 0) + delta[k] * mult; });
+  }
+  function cosine(a, b) {
+    let dot = 0, na = 0, nb = 0;
+    AXES.forEach((ax) => {
+      const x = a[ax.key] || 0, y = b[ax.key] || 0;
+      dot += x * y; na += x * x; nb += y * y;
+    });
+    if (na === 0 || nb === 0) return 0;
+    return dot / (Math.sqrt(na) * Math.sqrt(nb));
+  }
+  function matchRoles(userAxes) {
+    const scored = ROLES.map((r) => ({ role: r, sim: cosine(userAxes, r.profile) }));
+    scored.sort((a, b) => b.sim - a.sim);
+    const lo = 0.45, hi = 0.98;
+    scored.forEach((s) => {
+      const t = Math.max(0, Math.min(1, (s.sim - lo) / (hi - lo)));
+      s.pct = Math.round(62 + t * 36);
+    });
+    return scored;
+  }
+  function topTraits(userAxes, n) {
+    const max = Math.max(1, ...AXES.map((a) => userAxes[a.key] || 0));
+    return AXES.map((a) => ({ key: a.key, label: a.label, raw: userAxes[a.key] || 0, pct: Math.round(((userAxes[a.key] || 0) / max) * 100) }))
+      .sort((x, y) => y.raw - x.raw)
+      .slice(0, n || AXES.length);
+  }
+
+  window.GAME = { AXES, ROLES, MISSIONS, emptyAxes, addAxes, matchRoles, topTraits };
+})();
+</script>
+
+<!-- ============================================================
+     ui.jsx — shared helpers → window
+     ============================================================ -->
+<script type="text/babel">
+// Render an SVG icon from window.ICONS by name. Inherits color via currentColor.
+function Icon({ name, style, className }) {
+  const svg = (window.ICONS && window.ICONS[name]) || "";
+  return (
+    <span
+      className={"icon " + (className || "")}
+      style={{ display: "inline-flex", lineHeight: 0, width: "100%", height: "100%", alignItems: "center", justifyContent: "center", ...(style || {}) }}
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
+}
+
+// soft tint of a color (for backgrounds)
+function softColor(hex, pct) {
+  return `color-mix(in srgb, ${hex} ${pct || 15}%, #fff)`;
+}
+
+// readable role-color vars on a style object
+function roleVars(color) {
+  return { "--role-color": color, "--role-soft": softColor(color, 14) };
+}
+
+Object.assign(window, { Icon, softColor, roleVars });
+</script>
+
+<!-- ============================================================
+     missions.jsx — interactive mission step renderers + Mission frame
+     ============================================================ -->
+<script type="text/babel">
+const { useState, useRef, useEffect } = React;
+const { Icon } = window;
+
+/* ---------- Step: choice / swatch share selection logic ---------- */
+function ChoiceStep({ step, onChange }) {
+  const [sel, setSel] = useState(null);
+  function pick(i) {
+    setSel(i);
+    onChange(step.options[i].axes || {}, true);
+  }
+  return (
+    <div>
+      <p className="mission-prompt"><b>{step.q}</b></p>
+      <div className={"opts cols-" + (step.cols || 2)}>
+        {step.options.map((o, i) => (
+          <button key={i} className={"opt" + (sel === i ? " sel" : "")} onClick={() => pick(i)}>
+            <span className="bullet">{String.fromCharCode(65 + i)}</span>
+            <span>
+              <span className="ot">{o.t}</span>
+              {o.d && <span className="od">{o.d}</span>}
+            </span>
+          </button>
+        ))}
+      </div>
+      {sel !== null && step.options[sel].fb && (
+        <div className="feedback">
+          <span className="fi"><span style={{ width: 18, height: 18, display: "inline-block" }}><Icon name="sparkle" /></span></span>
+          <span>{step.options[sel].fb}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Step: sliders (engagement, no scoring) ---------- */
+function SliderStep({ step, onChange }) {
+  const [vals, setVals] = useState(step.sliders.map((s) => s.def));
+  const [touched, setTouched] = useState(false);
+  useEffect(() => { onChange({}, true); }, []); // always ready
+  function set(i, v) {
+    const next = vals.slice(); next[i] = +v; setVals(next); setTouched(true);
+  }
+  return (
+    <div>
+      <p className="mission-prompt"><b>{step.q}</b></p>
+      <div className="panel pad" style={{ borderRadius: "var(--radius)" }}>
+        {step.sliders.map((s, i) => (
+          <div className="slider-row" key={i}>
+            <div className="top">
+              <span className="lab">{s.lab}</span>
+              <span className="val">{vals[i]}</span>
+            </div>
+            <input type="range" className="rng" min="0" max="100" value={vals[i]} onChange={(e) => set(i, e.target.value)} />
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: "var(--ink-faint)", fontWeight: 600, marginTop: 4 }}>
+              <span>{s.l}</span><span>{s.r}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+      {touched && <div className="feedback"><span className="fi"><span style={{ width: 18, height: 18, display: "inline-block" }}><Icon name="check" /></span></span><span>좋아요! 정답은 없어요. 이렇게 균형을 '느껴보는' 게 기획의 첫걸음이에요.</span></div>}
+    </div>
+  );
+}
+
+/* ---------- Step: sequence ordering ---------- */
+function SequenceStep({ step, onChange }) {
+  const [placed, setPlaced] = useState([]); // ids in chosen order
+  const done = placed.length === step.blocks.length;
+
+  function place(id) {
+    if (placed.includes(id)) return;
+    const next = [...placed, id];
+    setPlaced(next);
+    if (next.length === step.blocks.length) {
+      let correct = 0;
+      next.forEach((bid, i) => { if (step.correct[i] === bid) correct++; });
+      const ratio = correct / step.correct.length;
+      const delta = {};
+      Object.keys(step.reward).forEach((k) => { delta[k] = +(step.reward[k] * ratio).toFixed(2); });
+      onChange(delta, true, { ratio });
+    } else {
+      onChange({}, false);
+    }
+  }
+  function reset() { setPlaced([]); onChange({}, false); }
+
+  const byId = (id) => step.blocks.find((b) => b.id === id);
+  let ratio = 0;
+  if (done) { let c = 0; placed.forEach((bid, i) => { if (step.correct[i] === bid) c++; }); ratio = c / step.correct.length; }
+
+  return (
+    <div>
+      <p className="mission-prompt"><b>{step.q}</b></p>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--ink-faint)", marginBottom: 8 }}>코드 조각</div>
+          <div className="seq-pool">
+            {step.blocks.map((b) => (
+              <button key={b.id} className={"seq-block" + (placed.includes(b.id) ? " placed" : "")} onClick={() => place(b.id)}>
+                <span className="badge"><Icon name="bolt" /></span>
+                <span><span style={{ display: "block" }}>{b.label}</span><span className="mono" style={{ fontSize: 12, color: "var(--ink-faint)" }}>{b.mono}</span></span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--ink-faint)", marginBottom: 8 }}>실행 순서</div>
+          <div className="seq-slots">
+            {step.correct.map((_, i) => {
+              const id = placed[i];
+              const b = id ? byId(id) : null;
+              return (
+                <div key={i} className="seq-block" style={{ borderStyle: b ? "solid" : "dashed", background: b ? "var(--surface)" : "var(--surface-2)", borderColor: b ? "var(--teal)" : "var(--line)" }}>
+                  <span className="badge" style={{ background: b ? "var(--teal)" : "var(--line)" }}>{i + 1}</span>
+                  <span>{b ? b.label : <span style={{ color: "var(--ink-faint)" }}>빈 칸</span>}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <div style={{ marginTop: 12 }}>
+        <button className="chip" onClick={reset} style={{ cursor: "pointer" }}><span style={{ width: 14, height: 14, display: "inline-block" }}><Icon name="refresh" /></span> 다시 맞추기</button>
+      </div>
+      {done && (
+        <div className="feedback" style={{ background: ratio === 1 ? "var(--teal-soft)" : "var(--sun-soft)", color: ratio === 1 ? "#0c6b5f" : "#8a5a00" }}>
+          <span className="fi"><span style={{ width: 18, height: 18, display: "inline-block" }}><Icon name={ratio === 1 ? "check" : "target"} /></span></span>
+          <span>{ratio === 1 ? "완벽해요! 논리 흐름을 정확히 읽었어요." : `순서 정확도 ${Math.round(ratio * 100)}%. 한 단계씩 따져보는 사고가 프로그래머의 핵심이에요.`}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Step: swatch (mood palette) ---------- */
+function SwatchStep({ step, onChange }) {
+  const [sel, setSel] = useState(null);
+  function pick(i) { setSel(i); onChange(step.options[i].axes || {}, true); }
+  return (
+    <div>
+      <p className="mission-prompt"><b>{step.q}</b></p>
+      <div className="swatches">
+        {step.options.map((o, i) => (
+          <div key={i} className={"swatch" + (sel === i ? " sel" : "")} onClick={() => pick(i)}>
+            <div className="strip">{o.colors.map((c, k) => <span key={k} style={{ background: c }} />)}</div>
+            <div className="cap">{o.name}<small>{o.sub}</small></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Step: rhythm timing (tap when the marker hits the zone) ---------- */
+function RhythmStep({ step, onChange }) {
+  const trackRef = useRef(null);
+  const markerRef = useRef(null);
+  const [hits, setHits] = useState(0);
+  const [judge, setJudge] = useState(null);
+  const need = 4;
+  const done = hits >= need;
+
+  function tap() {
+    if (done) return;
+    const tr = trackRef.current.getBoundingClientRect();
+    const mr = markerRef.current.getBoundingClientRect();
+    const center = (mr.left + mr.width / 2 - tr.left) / tr.width; // 0..1
+    const d = Math.abs(center - 0.5);
+    const type = d < 0.06 ? "perfect" : d < 0.14 ? "good" : "miss";
+    setJudge({ type, key: performance.now() });
+    if (type !== "miss") {
+      setHits((h) => {
+        const n = h + 1;
+        if (n >= need) onChange({}, true);
+        return n;
+      });
+    }
+  }
+
+  return (
+    <div>
+      <p className="mission-prompt"><b>{step.q}</b></p>
+      <p className="mission-prompt" style={{ marginTop: -8, fontSize: 14.5 }}>
+        움직이는 막대가 <b>가운데 노란 칸</b>에 들어올 때 <b>탭</b>하세요. 박자를 <b>{need}번</b> 맞추면 완료!
+      </p>
+      <div className="rhythm-track" ref={trackRef} onPointerDown={tap}>
+        <div className="rhythm-zone" />
+        <div className={"rhythm-marker" + (done ? " stopped" : "")} ref={markerRef} />
+        {judge && <span key={judge.key} className={"rhythm-judge " + judge.type}>{judge.type === "perfect" ? "PERFECT!" : judge.type === "good" ? "GOOD!" : "MISS"}</span>}
+      </div>
+      <div className="rhythm-meta">
+        <div className="rhythm-pips">
+          {Array.from({ length: need }).map((_, i) => (
+            <span key={i} className={"rhythm-pip" + (i < hits ? " on" : "")} />
+          ))}
+          <span style={{ marginLeft: 8, fontWeight: 700, fontSize: 13.5, color: "var(--ink-soft)" }}>{Math.min(hits, need)} / {need}</span>
+        </div>
+        <button className="btn" type="button" onClick={tap} disabled={done} style={{ padding: "12px 26px" }}>탭! ♪</button>
+      </div>
+      {done && <div className="feedback"><span className="fi"><span style={{ width: 18, height: 18, display: "inline-block" }}><Icon name="sparkle" /></span></span><span>타이밍 감각 좋은데요! 이 '리듬감'이 모션·사운드의 기본기예요.</span></div>}
+    </div>
+  );
+}
+
+/* ---------- Step: bug hunt ---------- */
+function BugHuntStep({ step, onChange }) {
+  const cells = useRef(null);
+  if (!cells.current) {
+    const arr = Array.from({ length: step.gridSize }, () => ({ bug: false, emoji: step.good, found: false, miss: false }));
+    const idx = new Set();
+    while (idx.size < step.bugCount) idx.add(Math.floor(Math.random() * step.gridSize));
+    [...idx].forEach((i, k) => { arr[i].bug = true; arr[i].emoji = step.bugs[k % step.bugs.length]; });
+    cells.current = arr;
+  }
+  const [, force] = useState(0);
+  const [foundCount, setFoundCount] = useState(0);
+  const [done, setDone] = useState(false);
+
+  function click(i) {
+    if (done) return;
+    const c = cells.current[i];
+    if (c.bug && !c.found) {
+      c.found = true;
+      const fc = foundCount + 1; setFoundCount(fc); force((x) => x + 1);
+      if (fc === step.bugCount) finish(fc);
+    } else if (!c.bug) {
+      c.miss = true; force((x) => x + 1);
+      setTimeout(() => { c.miss = false; force((x) => x + 1); }, 350);
+    }
+  }
+  function finish(fc) {
+    const f = (fc === undefined ? foundCount : fc);
+    const ratio = f / step.bugCount;
+    const delta = {};
+    Object.keys(step.reward).forEach((k) => { delta[k] = +(step.reward[k] * (0.4 + 0.6 * ratio)).toFixed(2); });
+    setDone(true);
+    onChange(delta, true, { ratio });
+  }
+
+  return (
+    <div>
+      <p className="mission-prompt"><b>{step.q}</b></p>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+        <span className="chip tone">찾은 버그 {foundCount} / {step.bugCount}</span>
+        {!done && <button className="chip" onClick={() => finish()}>여기까지 — 결과 보기</button>}
+      </div>
+      <div className="bug-grid">
+        {cells.current.map((c, i) => (
+          <button key={i} className={"bug-cell" + (c.found ? " found" : "") + (c.miss ? " miss" : "")} onClick={() => click(i)}>
+            {done && c.bug && !c.found ? "❗" : c.emoji}
+          </button>
+        ))}
+      </div>
+      {done && (
+        <div className="feedback">
+          <span className="fi"><span style={{ width: 18, height: 18, display: "inline-block" }}><Icon name="qa" /></span></span>
+          <span>{foundCount === step.bugCount ? "전부 찾았어요! 매의 눈, QA에 딱이에요." : `${foundCount}개 발견 — 놓친 버그는 ❗로 표시했어요. 꼼꼼함은 훈련으로 자랍니다.`}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Mission frame ---------- */
+function Mission({ mission, index, total, onComplete }) {
+  const [si, setSi] = useState(0);
+  const deltas = useRef(mission.steps.map(() => ({})));
+  const [cur, setCur] = useState({ delta: {}, ready: false });
+  const mounted = useRef(false);
+
+  // reset when mission changes (skip the very first mount so child-enabled
+  // steps don't get their `ready` flag clobbered)
+  useEffect(() => {
+    if (!mounted.current) { mounted.current = true; return; }
+    deltas.current = mission.steps.map(() => ({}));
+    setSi(0); setCur({ delta: {}, ready: false });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [mission.id]);
+
+  const step = mission.steps[si];
+  const isLastStep = si === mission.steps.length - 1;
+
+  function handleChange(delta, ready) { setCur({ delta: delta || {}, ready: !!ready }); }
+
+  function next() {
+    deltas.current[si] = cur.delta || {};
+    if (isLastStep) {
+      const merged = window.GAME.emptyAxes();
+      deltas.current.forEach((d) => window.GAME.addAxes(merged, d));
+      onComplete(merged);
+    } else {
+      setSi(si + 1);
+      setCur({ delta: {}, ready: false });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  const StepComp = { choice: ChoiceStep, sliders: SliderStep, sequence: SequenceStep, swatch: SwatchStep, rhythm: RhythmStep, bughunt: BugHuntStep }[step.kind];
+
+  return (
+    <div className="mission stage">
+      <div className="panel pad" style={{ ...window.roleVars(mission.color) }}>
+        <div className="mission-head">
+          <div className="ico" style={{ background: "var(--role-soft)", color: "var(--role-color)" }}><Icon name={mission.icon} /></div>
+          <div>
+            <div className="dept" style={{ color: "var(--role-color)" }}>MISSION {index + 1} · {mission.dept}</div>
+            <h2>{mission.title}</h2>
+          </div>
+          <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
+            {mission.steps.map((_, i) => (
+              <span key={i} style={{ width: 22, height: 6, borderRadius: 99, background: i < si ? "var(--role-color)" : i === si ? "var(--role-color)" : "var(--line)", opacity: i <= si ? 1 : 1 }} />
+            ))}
+          </div>
+        </div>
+
+        {si === 0 && <p className="mission-prompt" style={{ background: "var(--role-soft)", padding: "12px 16px", borderRadius: 14, color: "var(--ink)" }}>{mission.intro}</p>}
+
+        <StepComp step={step} onChange={handleChange} key={mission.id + "-" + si} />
+
+        <div className="screen-foot">
+          <span className="left">질문 {si + 1} / {mission.steps.length}</span>
+          <button className="btn" disabled={!cur.ready} onClick={next}>
+            {isLastStep ? (index + 1 === total ? "결과 보기" : "다음 미션") : "다음"}
+            <span className="arrow"><span style={{ width: 18, height: 18, display: "inline-block" }}><Icon name="arrow" /></span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { Mission });
+</script>
+
+<!-- ============================================================
+     card.jsx — 청사진 카드 (Blueprint Card)
+     Modes: filled (read-only) · blank (worksheet) · editable (user types)
+     ============================================================ -->
+<script type="text/babel">
+const { Icon } = window;
+const { useRef, useState, useEffect } = React;
+
+function WriteLine({ w, h }) {
+  return <span style={{ display: "inline-block", borderBottom: "1.5px solid var(--line)", minWidth: w || 120, height: h || 18, verticalAlign: "bottom" }} />;
+}
+
+/* mouse / touch signature pad (editable card) */
+function SignaturePad() {
+  const canvasRef = useRef(null);
+  const ctxRef = useRef(null);
+  const drawing = useRef(false);
+  const [has, setHas] = useState(false);
+
+  useEffect(() => {
+    const c = canvasRef.current;
+    const ratio = window.devicePixelRatio || 1;
+    const w = c.clientWidth || 200, h = c.clientHeight || 54;
+    c.width = w * ratio; c.height = h * ratio;
+    const ctx = c.getContext("2d");
+    ctx.scale(ratio, ratio);
+    ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#2a2233";
+    ctxRef.current = ctx;
+  }, []);
+
+  function pos(e) {
+    const r = canvasRef.current.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function down(e) {
+    drawing.current = true;
+    const p = pos(e); const ctx = ctxRef.current;
+    ctx.beginPath(); ctx.moveTo(p.x, p.y);
+    try { canvasRef.current.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function move(e) {
+    if (!drawing.current) return;
+    const p = pos(e); const ctx = ctxRef.current;
+    ctx.lineTo(p.x, p.y); ctx.stroke();
+    if (!has) setHas(true);
+  }
+  function up() { drawing.current = false; }
+  function clear() {
+    const c = canvasRef.current;
+    ctxRef.current.clearRect(0, 0, c.width, c.height);
+    setHas(false);
+  }
+
+  return (
+    <span className="sign">
+      <span className="sk">서명</span>
+      <span className="sign-pad-wrap">
+        <canvas ref={canvasRef} className="sign-pad"
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} />
+        {!has && <span className="sign-hint">마우스로 서명 ✎</span>}
+        {has && <button type="button" className="sign-clear no-print" onClick={clear}>지우기</button>}
+      </span>
+    </span>
+  );
+}
+
+function BlueprintCard({ role, name, date, strengths, blank, editable }) {
+  const color = blank ? "#2a2233" : role.color;
+  const vars = window.roleVars(color);
+  const abilities = role ? role.abilities : [["", ""], ["", ""], ["", ""], ["", ""]];
+  const roadmap = role ? role.roadmap : [["", ""], ["", ""], ["", ""], ["", ""]];
+  const strs = strengths || [];
+
+  // ---- editable mode: every field is an input the user fills in ----
+  if (editable) {
+    return (
+      <div className="bp-card" style={vars}>
+        <div className="bp-grid-bg" />
+        <div className="bp-head">
+          <div className="ico"><Icon name={role.icon} /></div>
+          <div className="htext" style={{ flex: 1 }}>
+            <div className="eyebrow">나의 직군 청사진 · BLUEPRINT</div>
+            <input className="bp-head-input" defaultValue={role.name} aria-label="추천 직군" />
+            <div className="en">{role.en} · 마음에 들면 그대로, 아니면 직접 수정하세요</div>
+          </div>
+          <div className="stamp">My Plan</div>
+        </div>
+
+        <div className="bp-body">
+          <div className="bp-meta">
+            <div className="m"><span className="k">이름 NAME</span><input className="bp-input" defaultValue={name || ""} placeholder="이름" /></div>
+            <div className="m"><span className="k">날짜 DATE</span><input className="bp-input" defaultValue={date || ""} placeholder="YYYY. MM. DD" /></div>
+            <div className="m" style={{ flex: 1 }}><span className="k">한 줄 다짐 / 별명</span><input className="bp-input" placeholder="예: 세상을 빚는 사람" /></div>
+          </div>
+
+          <div className="bp-sec">
+            <div className="h"><span className="tag"><Icon name="star" /></span>나의 강점 키워드 <span className="hint">— 게임 결과를 참고해 적어보세요</span></div>
+            <div className="bp-strength-grid">
+              {[0, 1, 2, 3].map((i) => (
+                <input key={i} className="bp-chip-input" defaultValue={strs[i] ? (strs[i].label || strs[i]) : ""} placeholder={"강점 " + (i + 1)} />
+              ))}
+            </div>
+          </div>
+
+          <div className="bp-sec">
+            <div className="h"><span className="tag"><Icon name="check" /></span>꼭 갖춰야 할 필수 능력 <span className="hint">— 회색 예시를 보고 내 말로 채워요</span></div>
+            <div className="bp-abil">
+              {abilities.map((a, i) => (
+                <div className="a" key={i}>
+                  <span className="ck" />
+                  <input className="bp-input" placeholder={a[0] ? a[0] + " — " + a[1] : "필요한 능력"} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bp-sec">
+            <div className="h"><span className="tag"><Icon name="route" /></span>진로 로드맵 <span className="hint">— 나의 4단계 계획</span></div>
+            <div className="bp-road editable">
+              {roadmap.map((r, i) => (
+                <div className="step" key={i}>
+                  <div className="dot">{i + 1}</div>
+                  <input className="bp-step-input" placeholder={r[0] || "단계"} />
+                  <input className="bp-step-sub" placeholder={r[1] || "할 일"} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bp-sec" style={{ marginBottom: 14 }}>
+            <div className="h"><span className="tag"><Icon name="route" /></span>내가 나아가야 할 방향 <span className="hint">— 이 직군을 향한 나의 다음 한 걸음</span></div>
+            <div className="bp-pledge">
+              <textarea className="bp-area" rows="3" placeholder="앞으로 내가 나아가야 할 방향을 적어보세요 — 예: ○○ 역량을 기르기 위해 △△부터 시작하기 ✎" />
+            </div>
+          </div>
+
+          <div className="bp-foot">
+            <span>게임 스튜디오 직군 탐색 · 청사진 카드</span>
+            <SignaturePad />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ---- filled / blank modes ----
+  return (
+    <div className="bp-card" style={vars}>
+      <div className="bp-grid-bg" />
+      <div className="bp-head">
+        <div className="ico"><Icon name={role ? role.icon : "target"} /></div>
+        <div className="htext">
+          <div className="eyebrow">나의 직군 청사진 · BLUEPRINT</div>
+          <h2>{blank ? <WriteLine w={210} h={26} /> : role.name}</h2>
+          <div className="en">{blank ? "추천 직군을 적어보세요" : role.en}</div>
+        </div>
+        <div className="stamp">{blank ? "Draft" : "Matched"}</div>
+      </div>
+
+      <div className="bp-body">
+        <div className="bp-meta">
+          <div className="m"><span className="k">이름 NAME</span><span className={"v" + (blank || !name ? " line" : "")}>{!blank && name ? name : ""}</span></div>
+          <div className="m"><span className="k">날짜 DATE</span><span className={"v" + (blank || !date ? " line" : "")}>{!blank && date ? date : ""}</span></div>
+          <div className="m" style={{ flex: 1 }}><span className="k">한 줄 다짐 / 별명</span><span className="v line" /></div>
+        </div>
+
+        <div className="bp-sec">
+          <div className="h"><span className="tag"><Icon name="star" /></span>나의 강점 키워드</div>
+          <div className="bp-strengths">
+            {blank
+              ? [0, 1, 2, 3].map((i) => <span key={i} className="s" style={{ background: "transparent", border: "1.5px dashed var(--line)", color: "var(--ink-faint)" }}>＋ 강점</span>)
+              : strs.map((s, i) => <span key={i} className="s">{s.label || s}</span>)}
+          </div>
+        </div>
+
+        <div className="bp-sec">
+          <div className="h"><span className="tag"><Icon name="check" /></span>꼭 갖춰야 할 필수 능력</div>
+          <div className="bp-abil">
+            {abilities.map((a, i) => (
+              <div className="a" key={i}>
+                <span className="ck">{blank ? "" : <Icon name="check" />}</span>
+                {blank
+                  ? <span style={{ flex: 1 }}><WriteLine w={"60%"} /></span>
+                  : <span><b>{a[0]}</b> — {a[1]}</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bp-sec">
+          <div className="h"><span className="tag"><Icon name="route" /></span>진로 로드맵</div>
+          <div className="bp-road">
+            {roadmap.map((r, i) => (
+              <div className="step" key={i}>
+                <div className="dot">{i + 1}</div>
+                <div className="st">{blank ? <WriteLine w={56} /> : r[0]}</div>
+                <div className="sd">{blank ? "" : r[1]}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bp-sec" style={{ marginBottom: 14 }}>
+          <div className="h"><span className="tag"><Icon name="route" /></span>내가 나아가야 할 방향</div>
+          <div className="bp-pledge">
+            <div className="q">{role ? role.pledge : "앞으로 내가 나아가야 할 방향은?"}</div>
+            <div className="write-line" /><div className="write-line" />
+          </div>
+        </div>
+
+        <div className="bp-foot">
+          <span>게임 스튜디오 직군 탐색 · 청사진 카드</span>
+          <span className="sign"><span className="sk">서명</span><span className="sline" /></span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { BlueprintCard, WriteLine });
+</script>
+
+<!-- ============================================================
+     app.jsx — screens, state, scoring, result
+     (Claude Design "Tweaks" tooling scaffold dropped for standalone;
+      its defaults — coral accent, confetti on — are baked in.)
+     ============================================================ -->
+<script type="text/babel">
+const { useState: useS, useEffect: useE, useRef: useR } = React;
+const { Icon, softColor, roleVars, Mission, BlueprintCard } = window;
+
+/* baked-in display defaults (originally the Tweaks panel) */
+const TWEAKS = { accent: "#ff6a45", bigText: false, confetti: true };
+
+function applyAccent(hex) {
+  const root = document.documentElement.style;
+  root.setProperty("--primary", hex);
+  root.setProperty("--primary-press", `color-mix(in srgb, ${hex} 78%, #000)`);
+  root.setProperty("--primary-soft", `color-mix(in srgb, ${hex} 16%, #fff)`);
+}
+
+/* ---------- top bar ---------- */
+function TopBar({ stage, missionIndex, total }) {
+  return (
+    <div className="topbar no-print">
+      <div className="brand">
+        <img className="brand-logo" src="assets/maplestory-logo.png" alt="메이플스토리" />
+        <span className="brand-tag">직군 탐색</span>
+      </div>
+      {(stage === "mission" || stage === "lobby") && (
+        <div className="progress">
+          {Array.from({ length: total }).map((_, i) => (
+            <span key={i} className={"pip" + (i < missionIndex ? " done" : i === missionIndex && stage === "mission" ? " active" : "")} />
+          ))}
+          <span className="label">{stage === "mission" ? `${missionIndex + 1} / ${total}` : `미션 ${total}개`}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- cover ---------- */
+function Cover({ name, setName, onStart }) {
+  const badges = [
+    { i: "sysdesign", c: "#ff6a45", r: "-6deg", d: "0s" },
+    { i: "concept", c: "#ff77b1", r: "4deg", d: ".4s" },
+    { i: "programmer", c: "#7a5bff", r: "-3deg", d: ".8s" },
+    { i: "narrative", c: "#e0588b", r: "6deg", d: ".2s" },
+    { i: "level", c: "#5ab552", r: "-5deg", d: ".6s" },
+  ];
+  return (
+    <div className="stage">
+      <div className="panel pad cover">
+        <img className="cover-logo" src="assets/maplestory-logo.png" alt="메이플스토리" />
+        <span className="kicker"><span style={{ width: 14, height: 14, display: "inline-block" }}><Icon name="sparkle" /></span> 게임회사 직군탐색</span>
+        <div className="cover-art">
+          {badges.map((b, k) => (
+            <div key={k} className="cover-badge" style={{ background: window.softColor(b.c, 16), color: b.c, "--r": b.r, "--d": b.d }}><Icon name={b.i} /></div>
+          ))}
+        </div>
+        <h1>게임 스튜디오의 하루,<br /><span className="hl">나에게 맞는 직군</span>을 찾아서</h1>
+        <p className="sub">8개 부서의 미니 미션에 도전하며 나의 적성을 측정해요.<br />마지막엔 추천 직군과 진로 로드맵이 담긴 <b>나만의 청사진 카드</b>를 받게 됩니다.</p>
+
+        <div className="name-form">
+          <div className="field">
+            <label htmlFor="nm">먼저, 당신을 어떻게 부를까요?</label>
+            <input id="nm" value={name} placeholder="이름 (실명 입력)" maxLength={16}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") onStart(); }} />
+          </div>
+          <button className="btn lg" onClick={onStart}>입사 지원하기 <span className="arrow"><span style={{ width: 18, height: 18, display: "inline-block" }}><Icon name="arrow" /></span></span></button>
+        </div>
+
+        <div className="meta-row">
+          <span className="chip"><span style={{ width: 14, height: 14, display: "inline-block" }}><Icon name="clock" /></span> 약 5–8분</span>
+          <span className="chip"><span style={{ width: 14, height: 14, display: "inline-block" }}><Icon name="grid" /></span> 8개 부서 미션</span>
+          <span className="chip"><span style={{ width: 14, height: 14, display: "inline-block" }}><Icon name="route" /></span> 15개 직군 매칭</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- lobby / studio map ---------- */
+function Lobby({ name, onStart }) {
+  const M = window.GAME.MISSIONS;
+  return (
+    <div className="stage">
+      <div className="panel pad">
+        <span className="kicker"><span style={{ width: 14, height: 14, display: "inline-block" }}><Icon name="pin" /></span> 스튜디오 안내도</span>
+        <h2 style={{ fontSize: 28, margin: "14px 0 6px" }}>{name || "지원자"}님, 입사를 환영해요! 🎮</h2>
+        <p className="mission-prompt" style={{ marginBottom: 4 }}>오늘 둘러볼 부서들이에요. 각 부서의 미션을 차례로 체험하면, 당신의 성향이 15개 직군 중 어디에 가장 가까운지 알려드릴게요.</p>
+        <div className="lobby-grid">
+          {M.map((m, i) => (
+            <div className="station" key={m.id} style={window.roleVars(m.color)}>
+              <span className="num">0{i + 1}</span>
+              <div className="ico" style={{ background: "var(--role-soft)", color: "var(--role-color)" }}><Icon name={m.icon} /></div>
+              <div className="nm">{m.title}</div>
+              <div className="dept">{m.dept}</div>
+            </div>
+          ))}
+        </div>
+        <div className="screen-foot">
+          <span className="left">정답은 없어요. 끌리는 대로 솔직하게 골라보세요.</span>
+          <button className="btn lg" onClick={onStart}>첫 미션 시작 <span className="arrow"><span style={{ width: 18, height: 18, display: "inline-block" }}><Icon name="arrow" /></span></span></button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- result ---------- */
+function Result({ name, axes, onCard, onRestart, confetti }) {
+  const matches = window.GAME.matchRoles(axes);
+  const top = matches[0];
+  const runners = matches.slice(1, 3);
+  const traits = window.GAME.topTraits(axes, 6);
+  const vars = window.roleVars(top.role.color);
+
+  useE(() => {
+    if (confetti) burst(top.role.color);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  return (
+    <div className="stage" style={vars}>
+      <div className="panel pad result-hero">
+        <img className="result-logo" src="assets/maplestory-logo.png" alt="메이플스토리" />
+        <span className="kicker kick"><span style={{ width: 14, height: 14, display: "inline-block" }}><Icon name="star" /></span> 매칭 완료</span>
+        <div className="result-badge" style={{ background: "var(--role-soft)", color: "var(--role-color)" }}><Icon name={top.role.icon} /></div>
+        <div className="role-en">{top.role.en} · 적합도 {top.pct}%</div>
+        <h1>{name ? name + "님은 " : ""}<span style={{ color: "var(--role-color)" }}>{top.role.name}</span></h1>
+        <p className="desc">{top.role.blurb}</p>
+      </div>
+
+      <div className="section-title"><span className="dot" /> 함께 잘 맞는 직군</div>
+      <div className="fit-row">
+        {runners.map((m, i) => (
+          <div className="fit-card" key={m.role.id} style={{ borderColor: window.softColor(m.role.color, 40) }}>
+            <div className="ico" style={{ background: window.softColor(m.role.color, 16), color: m.role.color }}><Icon name={m.role.icon} /></div>
+            <div>
+              <div className="rank">{i === 0 ? "2순위" : "3순위"}</div>
+              <div className="nm">{m.role.name}</div>
+            </div>
+            <div className="pct" style={{ color: m.role.color }}>{m.pct}%</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="section-title"><span className="dot" /> 나의 강점 프로필</div>
+      <div className="panel pad" style={{ borderRadius: "var(--radius)" }}>
+        <div className="traits">
+          {traits.map((t) => (
+            <div className="trait" key={t.key}>
+              <span className="tl">{t.label}</span>
+              <span className="bar"><i style={{ width: Math.max(8, t.pct) + "%" }} /></span>
+              <span className="tv">{t.pct}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="screen-foot">
+        <button className="btn ghost" onClick={onRestart}><span style={{ width: 16, height: 16, display: "inline-block" }}><Icon name="refresh" /></span> 다시 도전</button>
+        <button className="btn lg" onClick={onCard}>청사진 카드 받기 <span className="arrow"><span style={{ width: 18, height: 18, display: "inline-block" }}><Icon name="arrow" /></span></span></button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- card screen ---------- */
+function CardScreen({ name, axes, onBack }) {
+  const matches = window.GAME.matchRoles(axes);
+  const top = matches[0].role;
+  const traits = window.GAME.topTraits(axes, 4);
+  const d = new Date();
+  const date = `${d.getFullYear()}. ${String(d.getMonth() + 1).padStart(2, "0")}. ${String(d.getDate()).padStart(2, "0")}`;
+
+  return (
+    <div className="stage">
+      <div className="no-print" style={{ textAlign: "center", marginBottom: 22 }}>
+        <span className="kicker" style={{ marginBottom: 10 }}><span style={{ width: 14, height: 14, display: "inline-block" }}><Icon name="flag" /></span> 나의 청사진 카드</span>
+        <h2 style={{ fontSize: 26, margin: "12px 0 6px" }}>{name || "지원자"}님, 직접 카드를 완성해 보세요</h2>
+        <p style={{ color: "var(--ink-soft)", margin: 0 }}>추천 직군·이름·강점은 미리 채워뒀어요. 회색 예시를 참고해 <b>빈 칸을 직접 채운 뒤</b> 인쇄하거나 PDF로 저장하세요.</p>
+      </div>
+
+      <div className="print-card-area" style={{ display: "flex", justifyContent: "center" }}>
+        <BlueprintCard role={top} name={name || "지원자"} date={date} strengths={traits} editable={true} />
+      </div>
+
+      <div className="screen-foot no-print" style={{ justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
+        <button className="btn ghost" onClick={onBack}><span style={{ width: 16, height: 16, display: "inline-block" }}><Icon name="back" /></span> 결과로</button>
+        <button className="btn" onClick={() => window.print()}><span style={{ width: 16, height: 16, display: "inline-block" }}><Icon name="print" /></span> 카드 인쇄 / PDF</button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- tiny confetti ---------- */
+function burst(color) {
+  const c = document.createElement("canvas");
+  c.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:60";
+  c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
+  const ctx = c.getContext("2d");
+  const cols = [color, "#ffc02e", "#19b9a6", "#7a5bff", "#ff77b1"];
+  const N = 140, parts = [];
+  for (let i = 0; i < N; i++) parts.push({ x: innerWidth / 2, y: innerHeight * 0.3, vx: (Math.random() - 0.5) * 14, vy: Math.random() * -12 - 4, r: Math.random() * 6 + 3, col: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4 });
+  let t = 0;
+  (function anim() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    parts.forEach((p) => { p.vy += 0.4; p.x += p.vx; p.y += p.vy; p.rot += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.col; ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.6); ctx.restore(); });
+    t++; if (t < 130) requestAnimationFrame(anim); else c.remove();
+  })();
+}
+
+/* ---------- App ---------- */
+function App() {
+  const t = TWEAKS;
+  const [stage, setStage] = useS("cover");
+  const [name, setName] = useS("");
+  const [mi, setMi] = useS(0);
+  const axes = useR(window.GAME.emptyAxes());
+  const M = window.GAME.MISSIONS;
+
+  useE(() => { applyAccent(t.accent); }, [t.accent]);
+  useE(() => { document.documentElement.style.fontSize = t.bigText ? "18px" : "16px"; }, [t.bigText]);
+
+  function missionDone(delta) {
+    window.GAME.addAxes(axes.current, delta);
+    if (mi + 1 >= M.length) setStage("result");
+    else { setMi(mi + 1); }
+  }
+  function restart() { axes.current = window.GAME.emptyAxes(); setMi(0); setStage("cover"); }
+
+  return (
+    <div className="app-wrap">
+      <TopBar stage={stage} missionIndex={mi} total={M.length} />
+
+      {stage === "cover" && <Cover name={name} setName={setName} onStart={() => setStage("lobby")} />}
+      {stage === "lobby" && <Lobby name={name} onStart={() => { axes.current = window.GAME.emptyAxes(); setMi(0); setStage("mission"); }} />}
+      {stage === "mission" && <Mission mission={M[mi]} index={mi} total={M.length} onComplete={missionDone} key={M[mi].id} />}
+      {stage === "result" && <Result name={name} axes={axes.current} confetti={t.confetti} onCard={() => setStage("card")} onRestart={restart} />}
+      {stage === "card" && <CardScreen name={name} axes={axes.current} onBack={() => setStage("result")} />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

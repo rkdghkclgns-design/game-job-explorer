@@ -1,0 +1,9 @@
+# bkit plugin metadata
+.bkit/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+*.bak
+~$*
